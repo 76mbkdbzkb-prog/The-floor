@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE FLOOR — 65 Kategorii × 33 Zdjęcia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            studioBg: '#040814',
+            studioCard: '#0B132B',
+            gold: '#F5C451'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(249, 115, 22, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(245, 196, 81, 0.09), transparent 45%),
+        #040814;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior: none;
+      margin: 0;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .btn-press {
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+    .btn-press:active:not(:disabled) { transform: scale(0.96); }
+
+    /* ===================================================================== */
+    /* KOMPAKTOWA ARENA 100dvh — ZERO PRZEWIJANIA + PASEK ŚRODKOWY + 180°    */
+    /* ===================================================================== */
+    #arenaScreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 5px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(34, 211, 238, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(249, 115, 22, 0.14), transparent 45%),
+        #040814;
+      z-index: 30;
+    }
+    #arenaScreen.hidden { display: none !important; }
+
+    /* Domyślnie (face-to-face-mode): Górny gracz 180°, pasek w środku, dolny 0° */
+    #arenaScreen.face-to-face-mode #panelP1 {
+      transform: rotate(180deg);
+    }
+    #arenaScreen.face-to-face-mode #panelP2 {
+      transform: none;
+    }
+    #arenaScreen:not(.face-to-face-mode) #panelP1,
+    #arenaScreen:not(.face-to-face-mode) #panelP2 {
+      transform: none;
+    }
+
+    #arenaMiddleBar {
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 8px;
+      border-radius: 12px;
+      background: rgba(11, 19, 43, 0.96);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+
+    .duel-half {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 16px;
+      border-width: 2px;
+      padding: 6px 8px;
+      gap: 5px;
+      position: relative;
+      transition: border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .duel-timer {
+      font-size: clamp(1.4rem, 3.8vh, 2.6rem);
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .duel-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.94);
+      border: 1px solid rgba(30, 41, 59, 0.9);
+    }
+
+    .duel-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-orientation: from-image;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .duel-actions {
+      flex-shrink: 0;
+      height: clamp(40px, 6.4vh, 54px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .panel-p1-active {
+      background: linear-gradient(180deg, rgba(8, 47, 73, 0.84) 0%, rgba(7, 16, 36, 0.98) 100%);
+      border-color: rgba(34, 211, 238, 0.95);
+      box-shadow: inset 0 0 36px rgba(34, 211, 238, 0.16), 0 0 22px rgba(34, 211, 238, 0.24);
+      opacity: 1;
+    }
+    .panel-p2-active {
+      background: linear-gradient(180deg, rgba(67, 20, 7, 0.84) 0%, rgba(17, 13, 28, 0.98) 100%);
+      border-color: rgba(251, 146, 60, 0.95);
+      box-shadow: inset 0 0 36px rgba(249, 115, 22, 0.16), 0 0 22px rgba(249, 115, 22, 0.24);
+      opacity: 1;
+    }
+    .panel-inactive {
+      background: rgba(9, 14, 28, 0.82);
+      border-color: rgba(30, 41, 59, 0.85);
+      opacity: 0.78;
+    }
+
+    @keyframes dangerPulse {
+      0%, 100% { color: #FB7185; text-shadow: 0 0 16px rgba(244, 63, 94, 0.9); transform: scale(1); }
+      50% { color: #FFE4E6; text-shadow: 0 0 28px rgba(244, 63, 94, 1); transform: scale(1.04); }
+    }
+    .timer-danger { animation: dangerPulse 0.65s infinite ease-in-out; }
+
+    @keyframes flashGreen {
+      0% { opacity: 0; transform: scale(0.94); }
+      20% { opacity: 1; transform: scale(1); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); }
+    }
+    .flash-success { animation: flashGreen 0.42s ease-out forwards; }
+
+    @keyframes undoToastAnim {
+      0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    }
+    .undo-toast-show { animation: undoToastAnim 1.7s ease-out forwards; }
+
+    @keyframes targetPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.75), 0 0 16px rgba(245, 196, 81, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 0 3px rgba(245, 196, 81, 1), 0 0 24px rgba(245, 196, 81, 0.65); transform: scale(1.02); }
+    }
+    .tile-target { animation: targetPulse 1.4s infinite ease-in-out; cursor: pointer; }
+
+    .answer-hidden { filter: blur(11px); user-select: none; transition: filter 0.12s ease; }
+    .answer-revealed .answer-hidden { filter: blur(0px); }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.85); border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30">
+
+  <!-- ===================================================================== -->
+  <!-- EKRAN 1: GŁÓWNE MENU STUDIA (DWUPOZIOMOWY WYBÓR: 9 DZIAŁÓW + 65 KAT.) -->
+  <!-- ===================================================================== -->
+  <div id="menuScreen" class="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col gap-4">
+    <header class="text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/35 text-amber-300 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest mb-2">
+        <span>📺</span> 9 Działów • 65 Kategorii × 33 zdjęcia • Góra 180°
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-cyan-300 via-amber-300 to-orange-400 bg-clip-text text-transparent drop-shadow">
+        THE FLOOR
+      </h1>
+      <p class="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl mx-auto">
+        Wybierz cały dział ogólny albo jedną z 65 precyzyjnych kategorii. Górny ekran jest obrócony o 180°, a po cofnięciu ruchu zawsze pojawia się nowe zdjęcie!
+      </p>
+    </header>
+
+    <!-- Przełącznik trybu gry -->
+    <div class="grid grid-cols-2 gap-2 max-w-xl mx-auto w-full bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800">
+      <button id="tabQuickDuel" type="button"
+        class="btn-press py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-cyan-500/25 to-amber-400/20 border border-cyan-400/60 text-white shadow">
+        ⚡ Szybki Pojedynek (50/50)
+      </button>
+      <button id="tabBoardMode" type="button"
+        class="btn-press py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white border border-transparent">
+        🗺️ Tryb Planszowy „The Floor”
+      </button>
+    </div>
+
+    <!-- ================= PANEL A: SZYBKI POJEDYNEK ================= -->
+    <section id="quickDuelPanel" class="rounded-3xl bg-studioCard/95 border border-slate-800/90 p-4 sm:p-5 shadow-2xl flex flex-col gap-4">
+      <!-- Gracze i czas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">1. Gracze (Góra 180° • Dół 0°)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]"></span>
+              <input id="quickNameP1" type="text" value="Gracz 1" maxlength="16"
+                class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-slate-950 border border-cyan-500/40 focus:border-cyan-400 outline-none text-sm font-bold text-white" />
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.9)]"></span>
+              <input id="quickNameP2" type="text" value="Gracz 2" maxlength="16"
+                class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-slate-950 border border-orange-500/40 focus:border-orange-400 outline-none text-sm font-bold text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">2. Czas na gracza</span>
+          <div class="flex gap-1.5">
+            <button type="button" data-time="30" class="quick-time-btn btn-press flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-950 border border-slate-700 text-slate-300">30s</button>
+            <button type="button" data-time="45" class="quick-time-btn btn-press flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400/20 border border-amber-400 text-amber-300">45s</button>
+            <button type="button" data-time="60" class="quick-time-btn btn-press flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-950 border border-slate-700 text-slate-300">60s</button>
+            <input id="quickCustomTime" type="number" min="10" max="300" placeholder="własny"
+              class="w-20 px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-xs sm:text-sm font-bold text-center text-white placeholder-slate-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Przełącznik orientacji -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-950/75 border border-amber-400/35">
+        <div class="flex flex-col">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🔄 Ustawienie ekranu pojedynku</span>
+          <span class="text-[11px] text-slate-400">Domyślnie górny gracz jest obrócony o 180° do gry naprzeciwko siebie.</span>
+        </div>
+        <button id="btnStartOrientation" type="button"
+          class="btn-press px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400/20 border border-amber-400 text-amber-200 shrink-0">
+          🔄 Góra 180° (Naprzeciwko)
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- DWUPOZIOMOWY WYBÓR KATEGORII                                      -->
+      <!-- ================================================================= -->
+      <div class="flex flex-col gap-3 pt-3 border-t border-slate-800">
+        <!-- Zakładki źródła -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button id="srcTabBuiltin" type="button" class="btn-press px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-500/20 border border-cyan-400/70 text-cyan-200">
+              📚 Działy i 65 kategorii
+            </button>
+            <button id="srcTabCustomCat" type="button" class="btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 border border-slate-700 text-slate-400 hover:text-white">
+              🔍 Własna kategoria
+            </button>
+            <button id="srcTabCustomList" type="button" class="btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 border border-slate-700 text-slate-400 hover:text-white">
+              📝 Własna lista haseł
+            </button>
+          </div>
+          <div id="activeSelectionPill" class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-[11px] font-extrabold text-emerald-200 truncate max-w-full">
+            Wybrano: 🎮 Gry wideo
+          </div>
+        </div>
+
+        <!-- Podzakładka 1: Dwupoziomowy wybór (Poziom 1: Działy + Poziom 2: 65 kategorii) -->
+        <div id="srcPanelBuiltin" class="flex flex-col gap-3">
+          <!-- POZIOM 1: Działy ogólne -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">Poziom 1 • Wybierz dział ogólny</span>
+              <span class="text-[11px] text-slate-400">Kliknij dział, aby przefiltrować lub zagrać w cały dział</span>
+            </div>
+            <div id="themeTilesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Baner akcji: Zagraj w cały dział ogólny -->
+          <button id="btnPlayWholeTheme" type="button"
+            class="hidden btn-press w-full px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500/25 via-cyan-500/20 to-emerald-500/20 hover:brightness-110 border-2 border-amber-400 text-left flex items-center justify-between gap-3 shadow-lg">
+            <div class="min-w-0">
+              <div id="wholeThemeBannerTitle" class="text-xs sm:text-sm font-black text-amber-200 truncate">
+                ▶ Zagraj w cały dział ogólny: Sport
+              </div>
+              <div class="text-[11px] text-slate-300 mt-0.5">
+                33 losowe, zweryfikowane zdjęcia ze wszystkich kategorii w tym dziale
+              </div>
+            </div>
+            <span id="wholeThemeSelectedTag" class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-black shrink-0">
+              WYBIERZ DZIAŁ
+            </span>
+          </button>
+
+          <!-- POZIOM 2: Wszystkie 65 konkretnych kategorii -->
+          <div class="flex flex-col gap-2 pt-2 border-t border-slate-800/80">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="level2Header" class="text-[11px] font-extrabold uppercase tracking-widest text-cyan-300">
+                Poziom 2 • Lub wybierz konkretną kategorię (65)
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnRandomCat" type="button"
+                  class="btn-press px-2.5 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold">
+                  🎲 Losuj z widocznych
+                </button>
+                <span id="catCountBadge" class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-cyan-300">
+                  65 kategorii
+                </span>
+              </div>
+            </div>
+
+            <input id="catSearchInput" type="text" placeholder="Szukaj wśród 65 kategorii (np. Marki samochodów, Grzyby, Piłkarze, Flagi)..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+
+            <div id="categoryGrid" class="custom-scroll grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Podzakładka 2: Własna kategoria -->
+        <div id="srcPanelCustomCat" class="hidden flex flex-col gap-2 bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
+          <label for="customCatInput" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+            Wpisz dowolny temat — pobierzemy do 33 przefiltrowanych zdjęć z polskiej Wikipedii
+          </label>
+          <input id="customCatInput" type="text" placeholder="Np. Polskie zamki, Rasy kotów, Parki narodowe..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-sm font-bold text-white placeholder-slate-500" />
+        </div>
+
+        <!-- Podzakładka 3: Własna lista haseł -->
+        <div id="srcPanelCustomList" class="hidden flex flex-col gap-2 bg-slate-950/70 p-3.5 rounded-2xl border border-slate-800">
+          <label for="customListTitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+            Nazwa kategorii i własne hasła (oddzielone przecinkiem lub nową linią)
+          </label>
+          <input id="customListTitle" type="text" placeholder="Nazwa kategorii (np. Nasze hasła)"
+            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-sm font-bold text-white placeholder-slate-500" />
+          <textarea id="customListTextarea" rows="3"
+            placeholder="Pies, Kot, Rower, Pizza, Gitara, Słońce, Księżyc..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-sm text-white placeholder-slate-500"></textarea>
+        </div>
+      </div>
+
+      <div id="quickErrorBox" class="hidden rounded-xl bg-rose-950/80 border border-rose-500/50 px-3.5 py-2 text-xs sm:text-sm text-rose-200 font-semibold"></div>
+
+      <button id="btnStartQuickDuel" type="button"
+        class="btn-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-amber-300 to-orange-400 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wide shadow-xl shadow-amber-500/20">
+        🚀 ROZPOCZNIJ POJEDYNEK 50/50
+      </button>
+    </section>
+
+    <!-- ================= PANEL B: KONFIGURACJA TRYBU PLANSZOWEGO ================= -->
+    <section id="boardSetupPanel" class="hidden rounded-3xl bg-studioCard/95 border border-slate-800/90 p-4 sm:p-5 shadow-2xl flex flex-col gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">1. Rozmiar planszy</span>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-grid="3" class="board-grid-btn btn-press py-2 rounded-xl text-xs font-extrabold bg-slate-950 border border-slate-700 text-slate-300">3×3</button>
+            <button type="button" data-grid="4" class="board-grid-btn btn-press py-2 rounded-xl text-xs font-extrabold bg-cyan-500/20 border border-cyan-400 text-cyan-200">4×4</button>
+            <button type="button" data-grid="5" class="board-grid-btn btn-press py-2 rounded-xl text-xs font-extrabold bg-slate-950 border border-slate-700 text-slate-300">5×5</button>
+            <button type="button" data-grid="6" class="board-grid-btn btn-press py-2 rounded-xl text-xs font-extrabold bg-slate-950 border border-slate-700 text-slate-300">6×6</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">2. Liczba graczy (2–6)</span>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-pcount="2" class="board-pcount-btn btn-press py-2 rounded-xl text-sm font-black bg-cyan-500/20 border border-cyan-400 text-cyan-200">2</button>
+            <button type="button" data-pcount="3" class="board-pcount-btn btn-press py-2 rounded-xl text-sm font-black bg-slate-950 border border-slate-700 text-slate-300">3</button>
+            <button type="button" data-pcount="4" class="board-pcount-btn btn-press py-2 rounded-xl text-sm font-black bg-slate-950 border border-slate-700 text-slate-300">4</button>
+            <button type="button" data-pcount="5" class="board-pcount-btn btn-press py-2 rounded-xl text-sm font-black bg-slate-950 border border-slate-700 text-slate-300">5</button>
+            <button type="button" data-pcount="6" class="board-pcount-btn btn-press py-2 rounded-xl text-sm font-black bg-slate-950 border border-slate-700 text-slate-300">6</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">3. Czas na gracza</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-btime="30" class="board-time-btn btn-press py-2 rounded-xl text-sm font-bold bg-slate-950 border border-slate-700 text-slate-300">30s</button>
+            <button type="button" data-btime="45" class="board-time-btn btn-press py-2 rounded-xl text-sm font-bold bg-amber-400/20 border border-amber-400 text-amber-300">45s</button>
+            <button type="button" data-btime="60" class="board-time-btn btn-press py-2 rounded-xl text-sm font-bold bg-slate-950 border border-slate-700 text-slate-300">60s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wybór działów do planszy -->
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-cyan-300">4. Działy włączone na planszy (zero duplikatów kategorii i zdjęć)</span>
+          <span id="boardPoolCountBadge" class="text-[11px] font-bold text-emerald-300">65 dostępnych kategorii</span>
+        </div>
+        <div id="boardThemeToggles" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+        <button id="distEvenBtn" type="button" class="btn-press p-3 rounded-2xl text-left bg-cyan-500/15 border border-cyan-400/70">
+          <p class="text-xs sm:text-sm font-black text-white">🏁 Podziel całą planszę między graczy</p>
+          <p class="text-[11px] text-slate-300 mt-0.5">Każdy dostaje równą liczbę pól na start.</p>
+        </button>
+        <button id="distSingleBtn" type="button" class="btn-press p-3 rounded-2xl text-left bg-slate-950 border border-slate-700">
+          <p class="text-xs sm:text-sm font-black text-slate-200">🧭 Start z 1 pola + wolne pola</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Każdy zaczyna z 1 pola i podbija sąsiednie.</p>
+        </button>
+      </div>
+
+      <div id="boardPlayersInputs" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
+      <div id="boardErrorBox" class="hidden rounded-xl bg-rose-950/80 border border-rose-500/50 px-3.5 py-2 text-xs text-rose-200 font-semibold"></div>
+
+      <button id="btnStartBoardGame" type="button"
+        class="btn-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 via-amber-300 to-orange-400 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg shadow-xl shadow-amber-500/20">
+        🗺️ UTWÓRZ PLANSZĘ „THE FLOOR”
+      </button>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EKRAN 2: PLANSZA TERYTORIÓW „THE FLOOR”                               -->
+  <!-- ===================================================================== -->
+  <div id="boardScreen" class="hidden w-full max-w-5xl mx-auto px-3 sm:px-5 py-3 flex-1 flex flex-col gap-3">
+    <header class="rounded-2xl bg-studioCard/95 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase">THE FLOOR</span>
+        <p class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+          <span id="boardTurnDot" class="w-3 h-3 rounded-full bg-cyan-400"></span>
+          <span id="boardTurnName">Gracz 1</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="boardUsedPhotosBadge" class="hidden sm:inline-block px-2 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400">Użyte zdjęcia: 0</span>
+        <button id="btnEndBoardEarly" type="button" class="btn-press px-2.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold">🏆 Koniec</button>
+        <button id="btnBoardToMenu" type="button" class="btn-press px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">← Menu</button>
+      </div>
+    </header>
+
+    <div id="boardScoreboard" class="flex flex-wrap gap-1.5"></div>
+
+    <div class="rounded-xl bg-cyan-950/40 border border-cyan-500/30 px-3 py-1.5 text-xs text-cyan-100">
+      ⚔️ Kliknij pulsujące sąsiednie pole, aby wyzwać je na pojedynek! Każde pole ma unikalną kategorię, a użyte zdjęcia nie powtarzają się w całej grze.
+    </div>
+
+    <main class="flex-1 flex items-center justify-center">
+      <div id="boardGridContainer" class="w-full max-w-2xl grid gap-1.5 sm:gap-2"></div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EKRAN 3: KOMPAKTOWA ARENA 100dvh (GÓRA 180° • PASEK ŚRODKOWY • DÓŁ 0°)-->
+  <!-- ===================================================================== -->
+  <div id="arenaScreen" class="hidden face-to-face-mode">
+    <!-- ================= POŁOWA 1: GRACZ 1 (DOMYŚLNIE 180°) ================= -->
+    <section id="panelP1" class="duel-half panel-p1-active">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)] shrink-0"></span>
+          <h3 id="nameP1" class="text-xs sm:text-base font-black text-cyan-200 truncate">Gracz 1</h3>
+          <span class="px-1.5 py-0.5 rounded bg-slate-950/80 border border-slate-800 text-[10px] font-bold text-slate-300 shrink-0">
+            ✓<strong id="scoreP1" class="text-white ml-0.5">0</strong>
+          </span>
+        </div>
+        <div id="timerP1" class="duel-timer tabular-nums text-cyan-300 shrink-0">45.0</div>
+      </div>
+
+      <div class="duel-stage">
+        <div id="activeStageP1" class="w-full h-full flex items-center justify-center p-1">
+          <img id="imgP1" src="" alt="Zdjęcie do odgadnięcia" class="duel-photo" />
+          <div id="fallbackCardP1" class="hidden w-full h-full flex flex-col items-center justify-center text-center bg-gradient-to-br from-slate-900 via-cyan-950/40 to-slate-950 rounded-xl p-2">
+            <div id="fallbackEmojiP1" style="font-size: clamp(3rem, 10vh, 5.5rem); line-height: 1;">❓</div>
+            <span class="text-[10px] uppercase tracking-widest text-cyan-300/70 font-bold mt-2">Wczytywanie zdjęcia...</span>
+          </div>
+        </div>
+
+        <div id="inactiveStageP1" class="hidden w-full h-full flex flex-col items-center justify-center p-2 text-center gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Czeka na turę</span>
+          <div class="w-full max-w-[350px] flex flex-wrap items-center justify-center gap-2">
+            <button id="peekBtnP1" type="button"
+              class="btn-press flex-1 min-w-[145px] px-3 py-2 rounded-xl bg-slate-900/95 border border-cyan-500/45 flex flex-col items-center gap-0.5">
+              <span class="text-[10px] font-bold uppercase text-cyan-300">👁️ Podgląd hasła</span>
+              <span id="peekTextP1" class="answer-hidden text-sm sm:text-base font-black text-white truncate max-w-full">—</span>
+            </button>
+            <button id="btnUndoSelfP1" type="button"
+              class="hidden btn-press px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border-2 border-amber-400 text-amber-200 font-black text-xs sm:text-sm shadow-lg">
+              ↩️ Cofnij (moja kolej)
+            </button>
+          </div>
+        </div>
+
+        <div id="correctFlashP1" class="hidden absolute inset-0 bg-emerald-500/90 flex flex-col items-center justify-center text-center p-2 z-20">
+          <p class="text-xs font-black uppercase text-emerald-950">✅ DOBRZE!</p>
+          <p id="correctWordP1" class="text-lg sm:text-2xl font-black text-white mt-0.5">—</p>
+        </div>
+
+        <div id="undoToastP1" class="hidden absolute top-2 inset-x-3 mx-auto max-w-xs px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black text-center shadow-xl z-40 pointer-events-none">
+          ↩️ Cofnięto! Twoja kolej — nowy obrazek
+        </div>
+
+        <div id="penaltyOverlayP1" class="hidden absolute inset-0 bg-rose-950/92 backdrop-blur-sm flex flex-col items-center justify-center text-center p-2 z-30 gap-1">
+          <span class="text-[10px] font-black uppercase tracking-widest text-rose-300">KARA PAS — 3 SEKUNDY</span>
+          <p id="penaltyWordP1" class="text-sm sm:text-lg font-black text-white">—</p>
+          <div id="penaltyCountP1" class="text-2xl sm:text-3xl font-black tabular-nums text-rose-400 leading-none">3.0</div>
+          <div class="w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="penaltyBarP1" class="h-full bg-rose-500" style="width:100%;"></div>
+          </div>
+          <button id="btnUndoPassP1" type="button"
+            class="btn-press mt-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:brightness-110 text-slate-950 font-black text-xs shadow">
+            ↩️ Cofnij PAS
+          </button>
+        </div>
+      </div>
+
+      <div class="duel-actions">
+        <button id="btnCorrectP1" type="button"
+          class="btn-press rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 disabled:opacity-25 disabled:cursor-not-allowed text-slate-950 font-black text-sm sm:text-base shadow">
+          DOBRZE ✓
+        </button>
+        <button id="btnPassP1" type="button"
+          class="btn-press rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:brightness-110 disabled:opacity-25 disabled:cursor-not-allowed text-white font-black text-sm sm:text-base shadow">
+          PAS -3s
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= ŚRODKOWY PASEK STEROWANIA ================= -->
+    <header id="arenaMiddleBar">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="arenaCardProgress" class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-700 text-[10px] font-black text-cyan-300 shrink-0 tabular-nums">1/33</span>
+        <h2 id="arenaCategoryTitle" class="text-[11px] sm:text-xs font-black text-white truncate">Kategoria</h2>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btnMiddleUndo" type="button" disabled title="Cofnij ostatni ruch — nowy obrazek (Z / Backspace)"
+          class="btn-press px-2 py-1 rounded-lg bg-amber-400/20 border border-amber-400 text-[11px] font-black text-amber-200 disabled:opacity-30 disabled:border-slate-700 disabled:bg-slate-900 disabled:text-slate-500">↩️</button>
+        <button id="btnPauseResume" type="button" title="Start / Pauza (S)"
+          class="btn-press px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-100">⏯️</button>
+        <button id="btnToggleOrientation" type="button" title="Obrót 180° / 0° (R)"
+          class="btn-press px-2 py-1 rounded-lg bg-amber-400/20 border border-amber-400 text-[11px] font-extrabold text-amber-200">🔄 180°</button>
+        <button id="btnToggleSound" type="button" title="Dźwięk"
+          class="btn-press px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs">🔊</button>
+        <button id="btnBackFromArena" type="button" title="Wyjdź"
+          class="btn-press px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-rose-300">✕</button>
+      </div>
+    </header>
+
+    <!-- ================= POŁOWA 2: GRACZ 2 (DÓŁ 0°) ================= -->
+    <section id="panelP2" class="duel-half panel-inactive">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.9)] shrink-0"></span>
+          <h3 id="nameP2" class="text-xs sm:text-base font-black text-orange-200 truncate">Gracz 2</h3>
+          <span class="px-1.5 py-0.5 rounded bg-slate-950/80 border border-slate-800 text-[10px] font-bold text-slate-300 shrink-0">
+            ✓<strong id="scoreP2" class="text-white ml-0.5">0</strong>
+          </span>
+        </div>
+        <div id="timerP2" class="duel-timer tabular-nums text-orange-300 shrink-0">45.0</div>
+      </div>
+
+      <div class="duel-stage">
+        <div id="activeStageP2" class="hidden w-full h-full flex items-center justify-center p-1">
+          <img id="imgP2" src="" alt="Zdjęcie do odgadnięcia" class="duel-photo" />
+          <div id="fallbackCardP2" class="hidden w-full h-full flex flex-col items-center justify-center text-center bg-gradient-to-br from-slate-900 via-orange-950/40 to-slate-950 rounded-xl p-2">
+            <div id="fallbackEmojiP2" style="font-size: clamp(3rem, 10vh, 5.5rem); line-height: 1;">❓</div>
+            <span class="text-[10px] uppercase tracking-widest text-orange-300/70 font-bold mt-2">Wczytywanie zdjęcia...</span>
+          </div>
+        </div>
+
+        <div id="inactiveStageP2" class="w-full h-full flex flex-col items-center justify-center p-2 text-center gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Czeka na turę</span>
+          <div class="w-full max-w-[350px] flex flex-wrap items-center justify-center gap-2">
+            <button id="peekBtnP2" type="button"
+              class="btn-press flex-1 min-w-[145px] px-3 py-2 rounded-xl bg-slate-900/95 border border-orange-500/45 flex flex-col items-center gap-0.5">
+              <span class="text-[10px] font-bold uppercase text-orange-300">👁️ Podgląd hasła</span>
+              <span id="peekTextP2" class="answer-hidden text-sm sm:text-base font-black text-white truncate max-w-full">—</span>
+            </button>
+            <button id="btnUndoSelfP2" type="button"
+              class="hidden btn-press px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border-2 border-amber-400 text-amber-200 font-black text-xs sm:text-sm shadow-lg">
+              ↩️ Cofnij (moja kolej)
+            </button>
+          </div>
+        </div>
+
+        <div id="correctFlashP2" class="hidden absolute inset-0 bg-emerald-500/90 flex flex-col items-center justify-center text-center p-2 z-20">
+          <p class="text-xs font-black uppercase text-emerald-950">✅ DOBRZE!</p>
+          <p id="correctWordP2" class="text-lg sm:text-2xl font-black text-white mt-0.5">—</p>
+        </div>
+
+        <div id="undoToastP2" class="hidden absolute top-2 inset-x-3 mx-auto max-w-xs px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black text-center shadow-xl z-40 pointer-events-none">
+          ↩️ Cofnięto! Twoja kolej — nowy obrazek
+        </div>
+
+        <div id="penaltyOverlayP2" class="hidden absolute inset-0 bg-rose-950/92 backdrop-blur-sm flex flex-col items-center justify-center text-center p-2 z-30 gap-1">
+          <span class="text-[10px] font-black uppercase tracking-widest text-rose-300">KARA PAS — 3 SEKUNDY</span>
+          <p id="penaltyWordP2" class="text-sm sm:text-lg font-black text-white">—</p>
+          <div id="penaltyCountP2" class="text-2xl sm:text-3xl font-black tabular-nums text-rose-400 leading-none">3.0</div>
+          <div class="w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="penaltyBarP2" class="h-full bg-rose-500" style="width:100%;"></div>
+          </div>
+          <button id="btnUndoPassP2" type="button"
+            class="btn-press mt-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:brightness-110 text-slate-950 font-black text-xs shadow">
+            ↩️ Cofnij PAS
+          </button>
+        </div>
+      </div>
+
+      <div class="duel-actions">
+        <button id="btnCorrectP2" type="button" disabled
+          class="btn-press rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 disabled:opacity-25 disabled:cursor-not-allowed text-slate-950 font-black text-sm sm:text-base shadow">
+          DOBRZE ✓
+        </button>
+        <button id="btnPassP2" type="button" disabled
+          class="btn-press rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:brightness-110 disabled:opacity-25 disabled:cursor-not-allowed text-white font-black text-sm sm:text-base shadow">
+          PAS -3s
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE: ŁADOWANIE, START/PAUZA, WYZWANIE, PODSUMOWANIE, MISTRZ        -->
+  <!-- ===================================================================== -->
+  <div id="loadingModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-studioCard border border-cyan-500/40 p-6 text-center shadow-2xl flex flex-col items-center gap-3">
+      <div class="w-11 h-11 border-4 border-cyan-400 border-t-amber-300 rounded-full animate-spin"></div>
+      <h3 id="loadingTitle" class="text-base font-black text-white">Weryfikacja 33 zdjęć...</h3>
+      <p id="loadingSub" class="text-xs text-slate-400">Sprawdzamy dokładne zdjęcia z Wikipedii...</p>
+    </div>
+  </div>
+
+  <div id="pauseModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-40 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-studioCard border border-slate-700 p-6 text-center shadow-2xl flex flex-col items-center gap-4">
+      <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-black uppercase">THE FLOOR</span>
+      <h3 id="pauseModalTitle" class="text-2xl font-black text-white">Gotowi?</h3>
+      <p id="pauseModalSub" class="text-sm text-slate-300">Zaczyna Gracz 1.</p>
+      <button id="btnModalStart" type="button"
+        class="btn-press w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-base shadow-xl">
+        ▶ START POJEDYNKU
+      </button>
+    </div>
+  </div>
+
+  <div id="challengeModal" class="hidden fixed inset-0 bg-slate-950/88 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-studioCard border border-amber-400/50 p-5 shadow-2xl flex flex-col gap-3.5 text-center">
+      <span class="mx-auto px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-black uppercase">⚔️ WYZWANIE</span>
+      <h3 id="chalCategoryName" class="text-2xl font-black text-white">Kategoria</h3>
+      <p id="chalFreshInfo" class="text-[11px] font-bold text-cyan-300 -mt-2">Dostępne nowe zdjęcia: 33</p>
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800">
+        <div>
+          <p class="text-[10px] text-cyan-300 font-bold uppercase">Atakujący</p>
+          <p id="chalAttackerName" class="text-sm font-black text-white truncate">Gracz 1</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-orange-300 font-bold uppercase">Obrońca</p>
+          <p id="chalDefenderName" class="text-sm font-black text-white truncate">Gracz 2</p>
+          <select id="chalNeutralDefenderSelect" class="hidden mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-white"></select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnCancelChallenge" type="button" class="btn-press py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-sm">Anuluj</button>
+        <button id="btnLaunchChallenge" type="button" class="btn-press py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-amber-300 text-slate-950 font-black text-sm">⚔️ WALCZ!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="summaryModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-2xl max-h-[92dvh] rounded-3xl bg-studioCard border border-amber-400/45 p-4 sm:p-6 shadow-2xl flex flex-col gap-3 overflow-hidden">
+      <div class="text-center">
+        <h2 id="winnerTitle" class="text-2xl sm:text-3xl font-black text-white">🏆 Wygrywa Gracz 1!</h2>
+        <p id="winnerSub" class="text-xs text-slate-400 mt-0.5">Kategoria</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-2xl bg-slate-950/80 border border-cyan-500/35 p-2.5 text-center">
+          <p id="sumName1" class="text-xs sm:text-sm font-black text-cyan-300 truncate">Gracz 1</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">✓ <strong id="sumScore1" class="text-white">0</strong> • Pas: <strong id="sumPass1" class="text-rose-300">0</strong> • <strong id="sumTime1" class="text-cyan-300 tabular-nums">0.0s</strong></p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-orange-500/35 p-2.5 text-center">
+          <p id="sumName2" class="text-xs sm:text-sm font-black text-orange-300 truncate">Gracz 2</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">✓ <strong id="sumScore2" class="text-white">0</strong> • Pas: <strong id="sumPass2" class="text-rose-300">0</strong> • <strong id="sumTime2" class="text-orange-300 tabular-nums">0.0s</strong></p>
+        </div>
+      </div>
+
+      <div id="sumGallery" class="custom-scroll grid grid-cols-3 sm:grid-cols-4 gap-2 overflow-y-auto pr-1 flex-1 max-h-56"></div>
+
+      <div id="sumQuickActions" class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+        <button id="btnPlayAgainQuick" type="button" class="btn-press py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-black text-xs sm:text-sm">🔄 Jeszcze raz</button>
+        <button id="btnSummaryToMenu" type="button" class="btn-press py-3 rounded-2xl bg-slate-800 border border-slate-600 text-white font-bold text-xs sm:text-sm">✏️ Zmień kategorię</button>
+      </div>
+
+      <div id="sumBoardActions" class="hidden grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+        <button id="btnBoardAttackAgain" type="button" class="btn-press py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black text-xs sm:text-sm">⚔️ Atakuj dalej</button>
+        <button id="btnBoardReturnFloor" type="button" class="btn-press py-3 rounded-2xl bg-slate-800 border border-cyan-500/40 text-cyan-200 font-black text-xs sm:text-sm">🛡️ Wróć na podłogę</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="championModal" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-studioCard border-2 border-amber-400 p-6 text-center shadow-2xl flex flex-col items-center gap-3">
+      <div class="text-5xl">👑</div>
+      <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-xs font-black uppercase">MISTRZ THE FLOOR!</span>
+      <h2 id="championName" class="text-3xl font-black text-white">Gracz 1</h2>
+      <p id="championSub" class="text-xs text-slate-300">Podbija całą podłogę!</p>
+      <div id="championRanking" class="w-full flex flex-col gap-1 text-left bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-xs"></div>
+      <button id="btnChampionMenu" type="button" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-amber-300 text-slate-950 font-black text-sm">🏠 Menu główne</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DZIAŁY OGÓLNE (9 DZIAŁÓW + WSZYSTKIE) ORAZ 65 PRECYZYJNYCH KATEGORII
+    // Każda kategoria ma 36-38 dokładnych haseł, by po ścisłej filtracji mieć 33 realne zdjęcia!
+    // =========================================================================
+    const THEME_GROUPS = [
+      { id: 'all', name: 'Wszystkie', icon: '🌟', accent: 'from-amber-400/25 to-cyan-500/20 border-amber-400/70' },
+      { id: 'Sport', name: 'Sport', icon: '⚽', accent: 'from-emerald-500/25 to-teal-500/15 border-emerald-400/70' },
+      { id: 'Rośliny i Przyroda', name: 'Rośliny i Przyroda', icon: '🌿', accent: 'from-green-500/25 to-lime-500/15 border-green-400/70' },
+      { id: 'Zwierzęta', name: 'Zwierzęta', icon: '🐾', accent: 'from-amber-500/25 to-orange-500/15 border-amber-400/70' },
+      { id: 'Jedzenie i Picie', name: 'Jedzenie i Picie', icon: '🍔', accent: 'from-rose-500/25 to-orange-500/15 border-rose-400/70' },
+      { id: 'Gry, Filmy i Muzyka', name: 'Gry, Filmy i Muzyka', icon: '🎮', accent: 'from-fuchsia-500/25 to-purple-500/15 border-fuchsia-400/70' },
+      { id: 'Motoryzacja i Technika', name: 'Motoryzacja i Technika', icon: '🚗', accent: 'from-sky-500/25 to-blue-500/15 border-sky-400/70' },
+      { id: 'Świat i Podróże', name: 'Świat i Podróże', icon: '🌍', accent: 'from-cyan-500/25 to-indigo-500/15 border-cyan-400/70' },
+      { id: 'Życie codzienne', name: 'Życie codzienne', icon: '🏠', accent: 'from-yellow-500/25 to-amber-500/15 border-yellow-400/70' },
+      { id: 'Historia, Nauka i Kultura', name: 'Historia i Kultura', icon: '🏛️', accent: 'from-violet-500/25 to-indigo-500/15 border-violet-400/70' }
+    ];
+
+    const RAW_65_CATEGORIES = [
+      // ==================== 1. SPORT (6) ====================
+      { id: 's1', name: 'Dyscypliny sportowe', group: 'Sport', icon: '⚽', items: 'Piłka nożna,Koszykówka,Siatkówka|Piłka siatkowa,Tenis,Pływanie (sport)|Pływanie,Boks,Skoki narciarskie,Lekkoatletyka,Kolarstwo szosowe,Piłka ręczna,Hokej na lodzie,Golf,Łucznictwo,Tenis stołowy,Formuła 1,Sport żużlowy,Badminton,Gimnastyka artystyczna,Wspinaczka sportowa,Szermierka,Rugby,Baseball,Futbol amerykański,Triathlon,Podnoszenie ciężarów,Judo,Karate,Zapasy,Krykiet,Squash,Hokej na trawie,Jeździectwo,Bieg przez płotki,Skok wzwyż,Skok o tyczce,Rzut oszczepem' },
+      { id: 's2', name: 'Piłkarze świata', group: 'Sport', icon: '🥅', items: 'Robert Lewandowski,Cristiano Ronaldo,Lionel Messi,Kylian Mbappé,Neymar,Erling Haaland,Lamine Yamal,Vinícius Júnior,Jude Bellingham,Luka Modrić,Mohamed Salah,Zlatan Ibrahimović,Wojciech Szczęsny,Piotr Zieliński,Kevin De Bruyne,Harry Kane,Antoine Griezmann,Karim Benzema,Manuel Neuer,Virgil van Dijk,Pedri,Bukayo Saka,Ronaldinho,Pelé,Diego Maradona,Zinédine Zidane,David Beckham,Thierry Henry,Andrés Iniesta,Xavi,Sergio Ramos,Gareth Bale,Luis Suárez,Toni Kroos,Gianluigi Buffon,Thibaut Courtois' },
+      { id: 's3', name: 'Polscy sportowcy', group: 'Sport', icon: '🏅', items: 'Iga Świątek,Robert Lewandowski,Adam Małysz,Kamil Stoch,Justyna Kowalczyk,Hubert Hurkacz,Bartosz Kurek,Wilfredo León,Anita Włodarczyk,Jeremy Sochan,Aleksandra Mirosław,Bartosz Zmarzlik,Mariusz Pudzianowski,Wojciech Szczęsny,Dawid Kubacki,Piotr Żyła,Agnieszka Radwańska,Marcin Gortat,Robert Kubica,Jakub Błaszczykowski,Łukasz Piszczek,Tomasz Majewski,Paweł Fajdek,Natalia Bukowiecka,Otylia Jędrzejczak,Kamil Glik,Grzegorz Krychowiak,Jan Błachowicz,Mateusz Gamrot,Katarzyna Niewiadoma,Michał Kwiatkowski,Maja Włoszczowska,Zbigniew Boniek,Tomasz Gollob,Piotr Małachowski,Szymon Ziółkowski' },
+      { id: 's4', name: 'Sprzęt sportowy', group: 'Sport', icon: '🎾', items: 'Piłka nożna (sprzęt)|Piłka (piłka nożna),Piłka do koszykówki|Koszykówka,Rakieta tenisowa,Rękawice bokserskie,Kij hokejowy,Deskorolka,Łyżworolki,Łyżwy,Narty,Snowboard,Hantle,Sztanga,Skakanka,Kask rowerowy,Gogle narciarskie,Kij golfowy,Kij baseballowy,Lotka (badminton)|Lotka do badmintona,Stół bilardowy,Kula do kręgli,Rower górski,Bieżnia treningowa,Mata do jogi,Gwizdek,Stoper,Worek treningowy,Płetwy,Czepek pływacki,Rakieta do tenisa stołowego,Korki piłkarskie|Buty piłkarskie,Kijki narciarskie,Kask motocyklowy,Kajak,Łuk (broń)|Łuk refleksyjny,Rower szosowy,Trampolina' },
+      { id: 's5', name: 'Stadiony i areny', group: 'Sport', icon: '🏟️', items: 'Stadion Narodowy w Warszawie,Camp Nou,Estadio Santiago Bernabéu,Old Trafford,Wembley|Stadion Wembley,Allianz Arena,San Siro,Anfield,Parc des Princes,Signal Iduna Park,Maracanã,Stadion Śląski,Stadion Miejski w Poznaniu,Polsat Plus Arena Gdańsk,Tarczyński Arena,Wielka Krokiew,Stamford Bridge,Emirates Stadium,Etihad Stadium,Stadio Olimpico,Johan Cruyff ArenA,Estádio da Luz,Stade de France,Madison Square Garden,Spodek (hala widowiskowo-sportowa),Tauron Arena Kraków,Ergo Arena,Atlas Arena,Stadion Olimpijski w Berlinie,Stadion Olimpijski w Monachium,Stadion Narodowy w Pekinie,Azteca|Estadio Azteca,La Bombonera,Celtic Park,Ibrox Stadium,Tor Monako|Circuit de Monaco' },
+      { id: 's6', name: 'Sporty wodne i zimowe', group: 'Sport', icon: '⛷️', items: 'Skoki narciarskie,Narciarstwo alpejskie,Snowboarding,Hokej na lodzie,Łyżwiarstwo figurowe,Łyżwiarstwo szybkie,Short track,Biathlon,Bobsleje,Saneczkarstwo,Skeleton,Curling,Biegi narciarskie,Kombinacja norweska,Slalom (narciarstwo)|Slalom,Skuter śnieżny,Pływanie synchroniczne,Surfing,Windsurfing,Kitesurfing,Kajakarstwo,Wioślarstwo,Żeglarstwo,Nurkowanie,Snorkeling,Piłka wodna,Skoki do wody,Narciarstwo wodne,Wakeboarding,Stand up paddleboarding,Rafting,Skuter wodny,Bojer,Narciarstwo dowolne,Bandy,Kajakarstwo górskie' },
+
+      // ==================== 2. ROŚLINY I PRZYRODA (7) ====================
+      { id: 'n1', name: 'Kwiaty ogrodowe i dzikie', group: 'Rośliny i Przyroda', icon: '🌻', items: 'Róża,Słonecznik zwyczajny,Tulipan,Stokrotka pospolita,Mniszek pospolity,Lawenda wąskolistna,Mak polny,Chaber bławatek,Lilia,Storczykowate,Niezapominajka leśna,Konwalia majowa,Śnieżyczka przebiśnieg,Szafran (roślina)|Krokus,Narcyz żonkil,Lilak pospolity,Hortensja ogrodowa,Piwonia lekarska,Goździk ogrodowy,Gerbera,Chryzantema,Fiołek ogrodowy,Hiacynt wschodni,Lotos orzechodajny,Koniczyna biała,Dalia (roślina)|Dalia,Begonia,Pelargonia,Aksamitka,Nagietek lekarski,Irys|Kosaciec,Magnolia,Azalia,Kaktusowate,Monstera dziurawa,Muchołówka amerykańska' },
+      { id: 'n2', name: 'Drzewa i krzewy', group: 'Rośliny i Przyroda', icon: '🌲', items: 'Dąb szypułkowy,Brzoza brodawkowata,Sosna zwyczajna,Świerk pospolity,Klon pospolity,Wierzba płacząca,Kasztanowiec pospolity,Lipa drobnolistna,Buk zwyczajny,Jodła pospolita,Modrzew europejski,Jarząb pospolity,Palma kokosowa|Kokos właściwy,Baobab afrykański,Mamutowiec olbrzymi,Bambus,Oliwka europejska,Eukaliptus,Jabłoń domowa,Wiśnia pospolita,Topola osika,Jesion wyniosły,Cis pospolity,Olcha|Olsza czarna,Grab pospolity,Leszczyna pospolita,Bez czarny,Głóg jednoszyjkowy,Jałowiec pospolity,Cyprys wiecznie zielony,Cedr libański,Platan klonolistny,Miłorząb dwuklapowy,Drzewo smocze|Dracena smocza,Klon palmowy,Bonsai' },
+      { id: 'n3', name: 'Grzyby', group: 'Rośliny i Przyroda', icon: '🍄', items: 'Borowik szlachetny,Muchomor czerwony,Pieprznik jadalny,Koźlarz babka,Maślak zwyczajny,Podgrzybek brunatny,Czubajka kania,Mleczaj rydz,Pieczarka dwuzarodnikowa,Boczniak ostrygowaty,Smardz jadalny,Trufla czarnozarodnikowa,Opienka miodowa|Opieńka miodowa,Purchawka chropowata,Muchomor sromotnikowy,Gąska zielonka,Koźlarz czerwony,Goryczak żółciowy,Sromotnik smrodliwy,Hubiak pospolity,Szmaciak gałęzisty|Siedzuń sosnowy,Twardzioszek przydrożny,Płachetka kołpakowata,Czernidłak kołpakowaty,Zimówka aksamitnotrzonowa,Uszak bzowy,Soplówka jeżowata,Borowik ceglastopory,Borowik ponury,Maślak sitarz,Mleczaj wełnianka,Gołąbek wyborny,Krowiak podwinięty,Muchomor plamisty,Muchomor cytrynowy,Lakownica żółtawa' },
+      { id: 'n4', name: 'Pogoda i zjawiska', group: 'Rośliny i Przyroda', icon: '🌈', items: 'Tęcza,Błyskawica,Trąba powietrzna,Cyklon tropikalny,Deszcz,Śnieg,Grad,Mgła,Szron,Rosa,Cumulonimbus,Cumulus,Zorza polarna,Tsunami,Susza,Powódź,Lawina,Burza piaskowa,Zaćmienie Słońca,Zaćmienie Księżyca,Wschód słońca,Zachód słońca,Płatek śniegu,Sopel lodu,Wulkan,Gejzer,Lodowiec,Wodospad,Fiord,Jaskinia,Wydma,Oaza,Halo (zjawisko optyczne),Błyskawica kulista|Piorun kulisty,Góra lodowa,Tęcza księżycowa' },
+      { id: 'n5', name: 'Kosmos i astronomia', group: 'Rośliny i Przyroda', icon: '🪐', items: 'Słońce,Księżyc,Ziemia,Merkury,Wenus,Mars,Jowisz,Saturn,Uran,Neptun,Pluton,Droga Mleczna,Galaktyka Andromedy,Czarna dziura,Kometa Halleya,Planetoida,Meteor,Astronauta,Międzynarodowa Stacja Kosmiczna,Kosmiczny Teleskop Hubble’a,Kosmiczny Teleskop Jamesa Webba,Łazik Curiosity|Curiosity Rover,Mgławica Oriona,Supernowa,Układ Słoneczny,Wahadłowiec kosmiczny,Saturn V,Sputnik 1,Apollo 11,Neil Armstrong,Jurij Gagarin,Falcon 9,Tytan (księżyc),Europa (księżyc),Mgławica Kraba,Galaktyka Sombrero' },
+      { id: 'n6', name: 'Geografia Polski', group: 'Rośliny i Przyroda', icon: '🏞️', items: 'Tatry,Rysy,Giewont,Morskie Oko,Kasprowy Wierch,Śnieżka,Babia Góra,Tarnica,Bieszczady,Pieniny,Karkonosze,Góry Stołowe,Wisła,Odra,Warta,Bug,Morze Bałtyckie,Mierzeja Helska,Słowiński Park Narodowy,Puszcza Białowieska,Wielkie Jeziora Mazurskie|Jezioro Śniardwy,Jezioro Mamry,Jezioro Hańcza,Pustynia Błędowska,Jaskinia Raj,Jaskinia Niedźwiedzia,Dolina Pięciu Stawów Polskich,Dolina Kościeliska,Przełom Dunajca,Wodospad Kamieńczyka,Wodospad Siklawa,Wyspa Wolin,Zalew Wiślany,Biebrzański Park Narodowy,Ojcowski Park Narodowy,Kraina Wielkich Jezior Mazurskich' },
+      { id: 'n7', name: 'Kontynenty i krainy', group: 'Rośliny i Przyroda', icon: '🏔️', items: 'Mount Everest,K2,Mont Blanc,Matterhorn,Kilimandżaro,Fudżi,Wezuwiusz,Etna,Olimp,Alpy,Himalaje,Andy,Dolomity,Sahara,Amazonka,Nil,Wielki Kanion Kolorado,Wodospad Niagara,Wodospady Wiktorii,Salto Angel,Wielka Rafa Koralowa,Morze Martwe,Bajkał,Grenlandia,Islandia,Madagaskar,Hawaje,Kreta,Sycylia,Majorka,Teneryfa,Bali,Malediwy,Antarktyda,Arktyka,Park Narodowy Yellowstone' },
+
+      // ==================== 3. ZWIERZĘTA (7) ====================
+      { id: 'a1', name: 'Zwierzęta dzikie', group: 'Zwierzęta', icon: '🦁', items: 'Lew afrykański,Tygrys azjatycki,Słoń afrykański,Żyrafa sawannowa|Żyrafa,Zebra stepowa,Hipopotam nilowy,Nosorożec biały,Gepard grzywiasty,Lampart plamisty,Jaguar amerykański,Puma płowa,Wilk szary,Lis rudy,Niedźwiedź brunatny,Niedźwiedź polarny,Panda wielka,Koala australijski,Kangur rudy,Goryl zachodni,Szympans zwyczajny,Wielbłąd dwugarbny,Żubr europejski,Łoś euroazjatycki,Jeleń szlachetny,Dzik euroazjatycki,Bóbr europejski,Hiena cętkowana,Surykatka,Krokodyl nilowy,Wiewiórka pospolita,Jeż europejski,Borsuk europejski,Ryś euroazjatycki,Szop pracz,Orangutan borneański,Leniwiec trójpalczasty' },
+      { id: 'a2', name: 'Rasy psów', group: 'Zwierzęta', icon: '🐶', items: 'Golden retriever,Labrador retriever,Owczarek niemiecki,Siberian husky,Buldog francuski,Mops,Jamnik,Chihuahua (rasa psa)|Chihuahua,Dalmatyńczyk,Pudel,Beagle,Yorkshire terrier,Border collie,Shiba,Welsh Corgi Pembroke,Rottweiler,Doberman,Bernardyn,Bichon frise,Akita (rasa psa)|Akita,Buldog angielski,Cocker spaniel angielski,Jack Russell terrier,Maltańczyk,Samojed (rasa psa)|Samojed,Bokser (rasa psa)|Bokser,Dog niemiecki,Owczarek podhalański,Owczarek australijski,Shih tzu,Szpic miniaturowy,Alaskan malamute,Basset hound,Chart angielski|Greyhound,Cavalier King Charles Spaniel,Chow chow' },
+      { id: 'a3', name: 'Koty i zwierzęta domowe', group: 'Zwierzęta', icon: '🐱', items: 'Kot brytyjski krótkowłosy,Maine Coon,Kot perski,Kot syjamski,Ragdoll,Sfinks (rasa kota),Kot bengalski,Kot rosyjski niebieski,Kot norweski leśny,Kot szkocki zwisłouchy,Kot abisyński,Kot europejski,Królik domowy,Chomik syryjski,Chomik dżungarski,Kawia domowa,Szynszyla mała,Koszatniczka pospolita,Fretka domowa,Mysz domowa,Szczur wędrowny,Papużka falista,Nimfa (ptak)|Nimfa,Kanarek,Żółw grecki,Złota rybka|Karaś złocisty,Bojownik wspaniały,Gekon lamparci,Agama brodata,Alpaka,Koń domowy,Krowa,Świnia domowa,Owca domowa,Koza domowa,Osioł domowy' },
+      { id: 'a4', name: 'Ptaki świata', group: 'Zwierzęta', icon: '🦅', items: 'Bielik (ptak),Płomykówka zwyczajna,Bocian biały,Łabędź niemy,Gołąb skalny,Wróbel zwyczajny,Kruk zwyczajny,Dzięcioł duży,Paw indyjski,Struś afrykański,Tukan wielki,Kolibrowate,Mewa srebrzysta,Pelikan różowy,Flaming różowy,Pingwin cesarski,Ara ararauna,Dymówka,Sikora bogatka,Gil zwyczajny,Zimorodek zwyczajny,Sokół wędrowny,Kaczka krzyżówka,Gęś gęgawa,Sroka zwyczajna,Wrona siwa,Puchacz zwyczajny,Kukułka zwyczajna,Żuraw zwyczajny,Czapla siwa,Kormoran zwyczajny,Kiwi (ptak),Kakadu żółtoczuba,Albatros wędrowny,Kondor wielki,Kowalik zwyczajny' },
+      { id: 'a5', name: 'Zwierzęta morskie', group: 'Zwierzęta', icon: '🐬', items: 'Butlonos zwyczajny,Żarłacz biały,Głowomłot pospolity,Płetwal błękitny,Orka oceaniczna,Ośmiornica zwyczajna,Kałamarnica olbrzymia,Chełbia modra,Krab brzegowy,Homar europejski,Pławikonik,Foka pospolita,Mors arktyczny,Żółw zielony,Rozgwiazdy,Amfiprion okoniowy,Manta,Narwal jednozębny,Manat karaibski,Wydra morska,Jeżowce,Krewetka,Koralowce,Strętwa,Włócznik,Kaszalot spermacetowy,Białucha arktyczna,Uchatka kalifornijska,Murena śródziemnomorska,Tuńczyk błękitnopłetwy,Łosoś szlachetny,Ostryga jadalna,Płaszczka|Ogończa pastynak,Rekin wielorybi,Humbak|Długopłetwiec oceaniczny,Żaglica' },
+      { id: 'a6', name: 'Owady i pajęczaki', group: 'Zwierzęta', icon: '🦋', items: 'Paź królowej,Pszczoła miodna,Trzmiel ziemny,Osa pospolita,Szerszeń europejski,Biedronka siedmiokropka,Mrówka rudnica,Komar brzęczący,Mucha domowa,Ważka płaskobrzucha,Konik pospolity,Modliszka zwyczajna,Żuk gnojowy,Chrabąszcz majowy,Świetlik świętojański,Cykadowate,Stonka ziemniaczana,Zmierzchnica trupia główka,Rusałka pawik,Jelonek rogacz,Świerszcz polny,Karaczan wschodni,Bielinek kapustnik,Krzyżak ogrodowy,Ptasznik czerwonokolanowy,Czarna wdowa,Skorpion cesarski,Kleszcz pospolity,Skorek pospolity,Patyczak indyjski,Rusałka admirał,Bujanka większa,Kowal bezskrzydły,Biegacz fioletowy,Turkuć podjadek,Tygrzyk paskowany' },
+      { id: 'a7', name: 'Dinozaury i prehistoria', group: 'Zwierzęta', icon: '🦖', items: 'Tyranozaur,Triceratops,Stegozaur,Welociraptor,Diplodok,Brachiozaur,Brontozaur,Spinozaur,Ankylozaur,Pteranodon,Pterodaktyl,Mozazaur,Plezjozaur,Allozaur,Iguanodon,Parazaurolof,Karnotaur,Archeopteryks,Mamut włochaty,Smilodon,Megalodon,Nosorożec włochaty,Trylobity,Amonity,Pachycefalozaur,Dilofozaur,Deinonych,Gallimim,Baryonyks,Dimetrodon,Styrakozaur,Korytozaur,Kompsognat,Argentynozaur,Dunkleosteus,Ketzalkoatl' },
+
+      // ==================== 4. JEDZENIE I PICIE (7) ====================
+      { id: 'f1', name: 'Owoce', group: 'Jedzenie i Picie', icon: '🍓', items: 'Jabłko,Banan (owoc),Poziomka truskawka,Arbuz zwyczajny,Ananas jadalny,Winogrono,Awokado,Mango (owoc)|Mango,Kiwi (owoc),Wiśnia pospolita,Czereśnia,Cytryna zwyczajna,Pomarańcza chińska,Mandarynka,Grejpfrut,Gruszka,Śliwka,Brzoskwinia zwyczajna,Morela pospolita,Malina właściwa,Borówka wysoka,Jeżyna,Granat (owoc)|Granatowiec właściwy,Kokos (owoc)|Orzech kokosowy,Melon,Limonka,Figa|Figowiec pospolity,Liczi chińskie,Męczennica jadalna,Melonowiec właściwy,Agrest,Porzeczka czarna,Poziomka pospolita,Pitaja,Karambola,Persymona' },
+      { id: 'f2', name: 'Warzywa', group: 'Jedzenie i Picie', icon: '🥕', items: 'Marchew zwyczajna,Pomidor zwyczajny,Ogórek siewny,Ziemniak,Brokuł,Kalafior,Papryka roczna,Cebula zwyczajna,Czosnek pospolity,Dynia zwyczajna,Kukurydza zwyczajna,Kapusta warzywna,Sałata siewna,Rzodkiewka,Burak ćwikłowy,Cukinia,Oberżyna,Szpinak warzywny,Groch zwyczajny,Fasola zwykła,Seler zwyczajny,Pietruszka zwyczajna,Por (roślina)|Por,Szparag lekarski,Wilec ziemniaczany,Kapusta brukselska,Kalarepa,Rokietta siewna,Bób,Ciecierzyca pospolita,Soczewica jadalna,Rabarbar,Chrzan pospolity,Karczoch zwyczajny,Kapusta pekińska,Botwinka' },
+      { id: 'f3', name: 'Dania świata i fast food', group: 'Jedzenie i Picie', icon: '🍔', items: 'Pizza,Hamburger,Cheeseburger,Frytki,Hot dog,Döner kebab,Zapiekanka,Taco,Burrito,Quesadilla,Chicken McNuggets,Nachos,Popcorn,Krążki cebulowe,Falafel,Sajgonki,Fish and chips,Sushi,Ramen,Spaghetti,Lasagne,Risotto,Carbonara,Paella,Hummus,Pad thai,Guacamole,Kimchi,Phở,Gyros,Pierogi,Kotlet schabowy,Bigos,Żurek,Placki ziemniaczane,Barszcz czerwony' },
+      { id: 'f4', name: 'Słodycze i desery', group: 'Jedzenie i Picie', icon: '🍫', items: 'Czekolada,Lody,Pączek,Żelki,Lizak,Tort,Muffin,Gofr,Naleśnik,Wata cukrowa,Sernik,Szarlotka,Makaronik,Ciastko,Brownie,Pączek amerykański,Ptasie mleczko,Krówka (cukierek)|Krówki,Chałwa,Marshmallow,Budyń,Kisiel,Galaretka,Tiramisu,Panna cotta,Ekler,Beza,Makowiec,Faworki,Rogal świętomarciński,Piernik,Churros,Croissant,Crème brûlée,Cannoli,Profiterolka' },
+      { id: 'f5', name: 'Napoje', group: 'Jedzenie i Picie', icon: '🥤', items: 'Woda mineralna,Herbata,Kawa,Coca-Cola,Lemoniada,Sok pomarańczowy,Sok jabłkowy,Mleko,Kakao (napój)|Kakao,Smoothie,Bubble tea,Napój energetyczny,Gorąca czekolada,Kompot,Matcha,Espresso,Cappuccino,Latte macchiato,Herbata mrożona,Koktajl mleczny,Kefir,Maślanka,Yerba mate,Sok pomidorowy,Woda kokosowa,Kwas chlebowy,Herbata zielona,Caffè latte,Flat white,Americano,Mojito,Pina colada,Cydr,Herbata miętowa,Napój imbirowy,Kombucha' },
+      { id: 'f6', name: 'Przyprawy i zioła', group: 'Jedzenie i Picie', icon: '🌿', items: 'Sól kuchenna,Pieprz czarny,Bazylia pospolita,Mięta pieprzowa,Cynamon,Wanilia płaskolistna,Imbir lekarski,Ostryż długi,Lebiodka pospolita,Rozmaryn lekarski,Koper ogrodowy,Papryka chili,Goździki (przyprawa)|Goździkowiec korzenny,Tymianek właściwy,Majeranek ogrodowy,Wawrzyn szlachetny,Ziele angielskie,Gałka muszkatołowa,Szafran (przyprawa),Kardamon malabarski,Biedrzeniec anyż,Kminek zwyczajny,Gorczyca biała,Wasabi,Ketchup,Musztarda,Majonez,Sos sojowy,Oliwa,Ocet,Miód,Kolendra siewna,Szałwia lekarska,Estragon|Bylica draganek,Trawa cytrynowa|Palczatka cytrynowa,Melisa lekarska' },
+      { id: 'f7', name: 'Pieczywo i nabiał', group: 'Jedzenie i Picie', icon: '🧀', items: 'Chleb,Bagietka,Bułka,Rogalik|Croissant,Precel,Bajgiel,Chałka,Focaccia,Ciabatta,Pita,Tortilla,Lawasz,Tost,Kajzerka,Masło,Ser żółty,Mozzarella,Parmezan,Ser feta,Camembert,Brie,Gorgonzola,Cheddar,Oscypek,Twaróg,Jogurt,Śmietana,Serek wiejski,Mascarpone,Ricotta,Halloumi,Ser kozi,Gouda (ser)|Gouda,Ementaler,Jajko (produkt spożywczy)|Jajo kurze,Owsianka' },
+
+      // ==================== 5. GRY, FILMY I MUZYKA (9) ====================
+      { id: 'e1', name: 'Gry wideo', group: 'Gry, Filmy i Muzyka', icon: '🎮', items: 'Minecraft,Fortnite,Roblox,Among Us,Counter-Strike,League of Legends,Grand Theft Auto V,Wiedźmin 3: Dziki Gon,Super Mario Bros.,Tetris,Pac-Man,Brawl Stars,Valorant,Rocket League,The Sims,Cyberpunk 2077,Call of Duty,Red Dead Redemption 2,Elden Ring,God of War (gra komputerowa 2018)|God of War,The Legend of Zelda,Pokémon GO,Fall Guys,Clash Royale,Clash of Clans,Subway Surfers,Geometry Dash,Terraria,Stardew Valley,Apex Legends,Overwatch,Hogwarts Legacy,World of Warcraft,Dota 2,Hollow Knight,Portal 2' },
+      { id: 'e2', name: 'Postacie z gier i komiksów', group: 'Gry, Filmy i Muzyka', icon: '🦸', items: 'Mario (postać)|Mario,Luigi (postać)|Luigi,Sonic the Hedgehog,Pikachu,Geralt z Rivii,Lara Croft,Link (The Legend of Zelda)|Link,Kratos,Master Chief,Kirby,Donkey Kong,Crash Bandicoot,Księżniczka Peach,Bowser,Spider-Man,Iron Man,Hulk,Thor (Marvel Comics)|Thor,Kapitan Ameryka,Deadpool,Wolverine,Doktor Strange,Czarna Pantera (Marvel Comics)|Czarna Pantera,Thanos,Batman,Superman,Wonder Woman,Flash (DC Comics)|Flash,Joker (DC Comics)|Joker,Harley Quinn,Asterix,Obelix,Garfield,Snoopy,Smerfy,Myszka Miki' },
+      { id: 'e3', name: 'Filmy kinowe', group: 'Gry, Filmy i Muzyka', icon: '🎬', items: 'Avatar (film 2009)|Avatar,Matrix (film)|Matrix,Park Jurajski (film)|Park Jurajski,Titanic (film 1997)|Titanic,Piraci z Karaibów: Klątwa Czarnej Perły,Władca Pierścieni: Drużyna Pierścienia,Szybcy i wściekli,Terminator (film)|Terminator,Incepcja,Interstellar,Diuna (film 2021)|Diuna,Gladiator (film 2000)|Gladiator,Top Gun,Poszukiwacze zaginionej Arki,John Wick,Powrót do przyszłości,Oppenheimer (film)|Oppenheimer,Barbie (film)|Barbie,Kevin sam w domu,Forrest Gump,Gwiezdne wojny: część IV – Nowa nadzieja,Harry Potter i Kamień Filozoficzny,Avengers: Koniec gry,Mroczny Rycerz,Pulp Fiction,Skazani na Shawshank,Ojciec chrzestny,Szczęki (film)|Szczęki,E.T.,Rocky,Kiler,Seksmisja,Miś (film)|Miś,Dzień świra,Sami swoi,Chłopaki nie płaczą' },
+      { id: 'e4', name: 'Seriale i streaming', group: 'Gry, Filmy i Muzyka', icon: '📺', items: 'Stranger Things,Squid Game,Wednesday (serial telewizyjny)|Wednesday,Dom z papieru,Breaking Bad,Gra o tron,The Last of Us (serial telewizyjny)|The Last of Us,Wiedźmin (serial telewizyjny 2019)|Wiedźmin,Peaky Blinders,Przyjaciele,Biuro (amerykański serial telewizyjny)|The Office,Ranczo (serial telewizyjny)|Ranczo,Świat według Kiepskich,Czterej pancerni i pies,Stawka większa niż życie,Miodowe lata,Rodzinka.pl,13 posterunek,Sherlock (serial telewizyjny)|Sherlock,The Mandalorian,The Crown,Black Mirror|Czarne lustro,Narcos,Wikingowie (serial telewizyjny)|Wikingowie,Chernobyl|Czarnobyl (miniserial),Better Call Saul|Zadzwoń do Saula,Dr House,Teoria wielkiego podrywu,Jak poznałem waszą matkę,Simpsonowie,Rick i Morty,Arcane,One Piece,Naruto,Dragon Ball,Atak Tytanów' },
+      { id: 'e5', name: 'Bajki i animacje', group: 'Gry, Filmy i Muzyka', icon: '🧸', items: 'Król Lew,Toy Story,Kraina lodu,Gdzie jest Nemo,Auta (film)|Auta,Zwierzogród,Potwory i spółka,Iniemamocni,Odlot (film 2009)|Odlot,Ratatuj,W głowie się nie mieści,Coco (film 2017)|Coco,Vaiana: Skarb oceanu,Shrek,Minionki,Epoka lodowcowa,Madagaskar (film)|Madagaskar,Kung Fu Panda,Jak wytresować smoka,Kaczor Donald,Kubuś Puchatek,Królik Bugs,Tom i Jerry,Scooby-Doo,SpongeBob Kanciastoporty,Bolek i Lolek,Reksio,Pszczółka Maja,Krecik,Świnka Peppa,Psi Patrol,Muminki,Miś Uszatek,Spirited Away: W krainie bogów,Mój sąsiad Totoro,WALL·E' },
+      { id: 'e6', name: 'Gwiazdy muzyki', group: 'Gry, Filmy i Muzyka', icon: '🎤', items: 'Taylor Swift,Billie Eilish,Ed Sheeran,Eminem,The Weeknd,Ariana Grande,Justin Bieber,Dua Lipa,Travis Scott,Drake (raper)|Drake,Rihanna,Beyoncé,Michael Jackson,Bruno Mars,Lady Gaga,Adele,Harry Styles,Olivia Rodrigo,Sabrina Carpenter,Shakira,Madonna,Elvis Presley,Freddie Mercury,Snoop Dogg,Katy Perry,Shawn Mendes,Post Malone,Miley Cyrus,Selena Gomez,Lana Del Rey,Kendrick Lamar,Dawid Podsiadło,Sanah,Mata (raper)|Mata,Taco Hemingway,Quebonafide' },
+      { id: 'e7', name: 'Aktorzy i celebryci', group: 'Gry, Filmy i Muzyka', icon: '🌟', items: 'Leonardo DiCaprio,Tom Cruise,Brad Pitt,Johnny Depp,Robert Downey Jr.,Tom Holland,Zendaya,Timothée Chalamet,Margot Robbie,Ryan Gosling,Ryan Reynolds,Dwayne Johnson,Will Smith,Keanu Reeves,Scarlett Johansson,Emma Watson,Daniel Radcliffe,Jenna Ortega,Pedro Pascal,Cillian Murphy,Morgan Freeman,Tom Hanks,Jim Carrey,Rowan Atkinson,Jackie Chan,Arnold Schwarzenegger,Sylvester Stallone,Harrison Ford,Meryl Streep,Angelina Jolie,Jennifer Lawrence,Cezary Pazura,Tomasz Karolak,Maciej Stuhr,Bogusław Linda,Robert Makłowicz' },
+      { id: 'e8', name: 'Instrumenty muzyczne', group: 'Gry, Filmy i Muzyka', icon: '🎻', items: 'Gitara,Gitara elektryczna,Gitara basowa,Fortepian,Pianino,Zestaw perkusyjny,Skrzypce,Altówka,Wiolonczela,Kontrabas,Trąbka,Saksofon,Flet poprzeczny,Flet prosty,Klarnet,Puzon,Waltornia,Tuba,Akordeon,Harfa,Ukulele,Organy,Harmonijka ustna,Banjo,Mandolina,Ksylofon,Tamburyn,Dudy,Syntezator,Trójkąt (instrument muzyczny),Kastaniety,Marakasy,Obój,Fagot,Bałałajka,Bęben wielki' },
+      { id: 'e9', name: 'Gry planszowe i karciane', group: 'Gry, Filmy i Muzyka', icon: '🎲', items: 'Szachy,Warcaby,Monopoly,Scrabble,Uno (gra karciana)|Uno,Jenga,Chińczyk (gra planszowa)|Chińczyk,Osadnicy z Catanu|Catan,Carcassonne (gra planszowa)|Carcassonne,Wsiąść do pociągu,Dixit,Dobble,Tajniacy,Splendor (gra planszowa)|Splendor,Rummikub,Okręty (gra)|Statki,Twister (gra)|Twister,Poker,Brydż,Domino,Bierki,Go (gra)|Go,Cluedo,Ryzyko (gra)|Ryzyko,Kostka do gry,Karty do gry,Mahjong,Tryktrak,Młynek (gra)|Młynek,Kostka Rubika,Puzzle,Krzyżówka,Sudoku,Bilard,Dart,Piłkarzyki' },
+
+      // ==================== 6. MOTORYZACJA I TECHNIKA (8) ====================
+      // SPECJALNA NAPRAWA: Każda marka samochodu mapuje na ZDJĘCIE IKONICZNEGO AUTA (bez budynków i logo z nazwą!)
+      { id: 't1', name: 'Marki samochodów', group: 'Motoryzacja i Technika', icon: '🚗', items: 'Ferrari|Ferrari 488,Lamborghini|Lamborghini Huracán,Porsche|Porsche 911,BMW|BMW M3,Audi|Audi R8,Mercedes-Benz|Mercedes-Benz klasy G,Tesla|Tesla Model 3,Volkswagen|Volkswagen Golf,Ford|Ford Mustang,Fiat|Fiat 500,Jeep|Jeep Wrangler,Bugatti|Bugatti Chiron,Nissan|Nissan GT-R,Toyota|Toyota Supra,Volvo|Volvo XC90,Alfa Romeo|Alfa Romeo Giulia,Aston Martin|Aston Martin DB11,McLaren|McLaren 720S,Rolls-Royce|Rolls-Royce Phantom,Chevrolet|Chevrolet Camaro,Dodge|Dodge Challenger,Honda|Honda Civic,Mazda|Mazda MX-5,Subaru|Subaru Impreza,Renault|Renault Clio,Peugeot|Peugeot 208,Škoda|Škoda Octavia,Opel|Opel Astra,Hyundai|Hyundai Ioniq 5,Kia|Kia Stinger,Mini|Mini (samochód),Maserati|Maserati GranTurismo,Bentley|Bentley Continental GT,Jaguar|Jaguar F-Type,Suzuki|Suzuki Jimny,Land Rover|Range Rover' },
+      { id: 't2', name: 'Pojazdy lądowe', group: 'Motoryzacja i Technika', icon: '🚒', items: 'Autobus,Tramwaj,Pociąg,Metro,Samochód ciężarowy,Ciągnik rolniczy,Kamper,Quad,Limuzyna,Taksówka,Samochód pożarniczy,Ambulans,Radiowóz,Koparka,Bolid Formuły 1,Spychacz,Betonowóz,Śmieciarka,Kombajn rolniczy,Wózek widłowy,Walec drogowy,Pług śnieżny,Czołg,Riksza,Dorożka,Skuter śnieżny,Trolejbus,Pociąg dużych prędkości|Shinkansen,Parowóz,Kolej linowa,Raty|Ratrak,Monster truck,Gokart,Segway,Wóz transmisyjny,Autobus piętrowy' },
+      { id: 't3', name: 'Lotnictwo i statki', group: 'Motoryzacja i Technika', icon: '✈️', items: 'Samolot pasażerski|Boeing 747,Concorde,Śmigłowiec,Samolot myśliwski|F-16 Fighting Falcon,Bezzałogowy statek powietrzny,Balon na ogrzane powietrze,Sterowiec,Szybowiec,Lotnia,Paralotnia,Hydroplan,Rakieta nośna,Statek pasażerski,Jacht,Żaglówka,Kajak,Okręt podwodny,Motorówka,Prom,Lotniskowiec,Lodołamacz,Kontenerowiec,Tankowiec,Gondola,Kanu,Katamaran,Poduszkowiec,Skuter wodny,Kuter rybacki,Żaglowiec|Dar Młodzieży,Galeon,Drakkar,Tratwa,Statek wycieczkowy,Barka,Holownik' },
+      { id: 't4', name: 'Motocykle i rowery', group: 'Motoryzacja i Technika', icon: '🏍️', items: 'Motocykl,Skuter,Motorower,Motocykl żużlowy,Chopper,Harley-Davidson,Vespa,Rower górski,Rower szosowy,Rower miejski,BMX,Tandem (rower)|Tandem,Monocykl,Rower elektryczny,Rower poziomy,Hulajnoga,Hulajnoga elektryczna,Deskorolka,Longboard,Łyżworolki,Wrotki,Motocykl crossowy|Motocross,Ducati,Kawasaki,Yamaha,Motorynka,Rower składany,Rower gravelowy,Fatbike,Rower trójkołowy,Bicykl,Biegówka|Rower biegowy,Kask motocyklowy,Kask rowerowy,Sakwa rowerowa,Trenażer rowerowy' },
+      { id: 't5', name: 'Elektronika i gadżety', group: 'Motoryzacja i Technika', icon: '🎧', items: 'Smartfon,Smartwatch,Słuchawki,Tablet,Telewizor,Aparat fotograficzny,Głośnik bezprzewodowy|Głośnik,Powerbank,Pamięć USB,Drukarka,Projektor multimedialny,Kalkulator,Czytnik książek elektronicznych,Rzeczywistość wirtualna,GoPro,Mikrofon,Router,Karta pamięci,Kamera internetowa,Pilot zdalnego sterowania,Ładowarka indukcyjna,Drukowanie przestrzenne,AirPods,Radio,Gramofon,Walkman,Dyktaphone|Dyktafon,Latarka,Bateria|Ogniwo galwaniczne,Przedłużacz elektryczny,Gniazdo elektryczne,Żarówka,Taśma LED|Dioda elektroluminescencyjna,Kamera wideo,Radiotelefon,Budzik' },
+      { id: 't6', name: 'Komputery i gaming', group: 'Motoryzacja i Technika', icon: '💻', items: 'Laptop,Komputer stacjonarny,Monitor komputera,Klawiatura komputerowa,Mysz komputerowa,PlayStation 5,Xbox Series X|Xbox,Nintendo Switch,Steam Deck,Gamepad,Karta graficzna,Procesor,Płyta główna,Pamięć RAM,Dysk SSD,Dysk twardy,Zasilacz komputera,Obudowa komputera,Fotel gamingowy,Podkładka pod mysz,Kierownica (kontroler gier)|Kierownica komputerowa,Joystick,Game Boy,PlayStation,Nintendo Entertainment System,Commodore 64,Serwer,Superkomputer,Raspberry Pi,Kabel HDMI,Ethernet|Skrętka,Kod QR,Płyta kompaktowa,Dyskietka,Mikroprocesor,Chłodzenie wodne' },
+      { id: 't7', name: 'Wynalazki i nauka', group: 'Motoryzacja i Technika', icon: '💡', items: 'Żarówka,Koło (mechanika)|Koło,Telefon,Kompas,Zegar,Teleskop,Mikroskop optyczny,Silnik parowy,Ogniwo słoneczne,Zdjęcie rentgenowskie,Laser,Magnes,Probówka,Kolba laboratoryjna,Termometr,Stetoskop,Barometr,Sejsmograf,Elektrownia wiatrowa,Elektrownia wodna,Turbina,Koło zębate,Winda,Schody ruchome,Maszyna do szycia,Maszyna do pisania,Prasa drukarska,Luneta,Lornetka,Lupa,Klepsydra,Zegar słoneczny,Metronom,Piorunochron,Spadochron,Akwalung' },
+      { id: 't8', name: 'Znaki drogowe', group: 'Motoryzacja i Technika', icon: '🚦', allowSvg: true, items: 'Znak STOP|Znak B-20,Ustąp pierwszeństwa|Znak A-7,Droga z pierwszeństwem|Znak D-1,Zakaz wjazdu|Znak B-2,Zakaz ruchu|Znak B-1,Przejście dla pieszych|Znak D-6,Przejazd kolejowy z zaporami|Znak A-9,Przejazd kolejowy bez zapór|Znak A-10,Uwaga dzieci|Znak A-17,Zwierzęta dzikie|Znak A-18b,Zwierzęta gospodarskie|Znak A-18a,Roboty drogowe|Znak A-14,Śliska jezdnia|Znak A-15,Skrzyżowanie o ruchu okrężnym|Znak C-12,Nakaz jazdy prosto|Znak C-5,Droga dla rowerów|Znak C-13,Droga dla pieszych|Znak C-16,Zakaz zatrzymywania się|Znak B-36,Zakaz postoju|Znak B-35,Zakaz wyprzedzania|Znak B-25,Zakaz zawracania|Znak B-23,Zakaz skrętu w lewo|Znak B-21,Zakaz skrętu w prawo|Znak B-22,Ograniczenie prędkości|Znak B-33,Autostrada|Znak D-9,Droga ekspresowa|Znak D-7,Parking|Znak D-18,Droga jednokierunkowa|Znak D-3,Droga bez przejazdu|Znak D-4a,Obszar zabudowany|Znak D-42,Strefa zamieszkania|Znak D-40,Pierwszeństwo dla nadjeżdżających z przeciwka|Znak B-31,Niebezpieczny zakręt w prawo|Znak A-1,Niebezpieczny zakręt w lewo|Znak A-2,Sygnały świetlne|Znak A-29,Inne niebezpieczeństwo|Znak A-30' },
+
+      // ==================== 7. ŚWIAT I PODRÓŻE (7) ====================
+      { id: 'w1', name: 'Flagi świata', group: 'Świat i Podróże', icon: '🏳️', type: 'flags', items: 'Polska|pl,Niemcy|de,Francja|fr,Włochy|it,Hiszpania|es,Wielka Brytania|gb,Stany Zjednoczone|us,Japonia|jp,Brazylia|br,Kanada|ca,Australia|au,Ukraina|ua,Czechy|cz,Słowacja|sk,Szwecja|se,Norwegia|no,Holandia|nl,Portugalia|pt,Grecja|gr,Turcja|tr,Egipt|eg,Korea Południowa|kr,Meksyk|mx,Argentyna|ar,Szwajcaria|ch,Austria|at,Belgia|be,Dania|dk,Finlandia|fi,Irlandia|ie,Chorwacja|hr,Chiny|cn,Indie|in,Islandia|is,Nowa Zelandia|nz,Węgry|hu' },
+      { id: 'w2', name: 'Zabytki i cuda świata', group: 'Świat i Podróże', icon: '🗼', items: 'Wieża Eiffla,Koloseum,Statua Wolności,Wielki Mur Chiński,Piramida Cheopsa,Tadź Mahal,Elizabeth Tower,Sydney Opera House,Machu Picchu,Krzywa Wieża w Pizie,Sagrada Família,Stonehenge,Burdż Chalifa,Golden Gate Bridge,Akropol ateński,Petra,Chichén Itzá,Angkor Wat,Pomnik Chrystusa Odkupiciela w Rio de Janeiro,Luwr,Katedra Notre-Dame w Paryżu,Brama Brandenburska,Pałac Buckingham,Alhambra,Hagia Sophia,Mount Rushmore,Empire State Building,Łuk Triumfalny w Paryżu,Fontanna di Trevi,Panteon w Rzymie,Wielki Sfinks w Gizie,Moai,Tower Bridge,Most Karola w Pradze,Bazylika św. Piotra na Watykanie,Pałac Kultury i Nauki' },
+      { id: 'w3', name: 'Słynne miasta świata', group: 'Świat i Podróże', icon: '🏙️', items: 'Nowy Jork,Tokio,Dubaj,Paryż,Londyn,Rzym,Wenecja,Barcelona,Rio de Janeiro,Sydney,Los Angeles,Las Vegas,San Francisco,Chicago,Miami,Singapur,Seul,Hongkong,Bangkok,Kair,Stambuł,Toronto,Florencja,Mediolan,Monachium,Amsterdam,Praga,Wiedeń,Budapeszt,Madryt,Lizbona,Ateny,Sztokholm,Kopenhaga,Reykjavík,Edynburg' },
+      { id: 'w4', name: 'Miasta Polski', group: 'Świat i Podróże', icon: '🇵🇱', items: 'Warszawa,Kraków,Gdańsk,Wrocław,Poznań,Łódź,Szczecin,Bydgoszcz,Lublin,Katowice,Białystok,Gdynia,Sopot,Toruń,Zakopane,Rzeszów,Olsztyn,Kielce,Opole,Zielona Góra,Częstochowa,Gliwice,Zamość,Sandomierz,Kołobrzeg,Świnoujście,Hel (miasto)|Hel,Malbork,Gniezno,Karpacz,Krynica-Zdrój,Kazimierz Dolny,Wieliczka,Przemyśl,Tarnów,Bielsko-Biała' },
+      { id: 'w5', name: 'Zamki i pałace', group: 'Świat i Podróże', icon: '🏰', items: 'Zamek Królewski na Wawelu,Zamek w Malborku,Zamek Królewski w Warszawie,Zamek Książ,Zamek w Mosznej,Zamek w Niedzicy,Zamek Ogrodzieniec,Zamek w Kórniku,Zamek w Łańcucie,Zamek Czocha,Zamek w Będzinie,Zamek w Pieskowej Skale,Zamek w Krasiczynie,Zamek w Golubiu,Zamek w Gniewie,Pałac w Wilanowie,Pałac na Wyspie,Zamek Neuschwanstein,Pałac wersalski,Zamek w Edynburgu,Zamek w Windsorze,Zamek w Branie,Zamek w Pradze,Zamek w Chambord,Pałac Schönbrunn,Pałac Potala,Zakazane Miasto,Zamek Himeji,Zamek w Chillon,Mont-Saint-Michel,Zamek Hohenzollern,Zamek w Eltz,Zamek w Warwick,Zamek w Blois,Zamek w Chenonceau,Zamek w Bolkowie' },
+      { id: 'w6', name: 'Architektura i budowle', group: 'Świat i Podróże', icon: '🌉', items: 'Latarnia morska,Wiatrak,Most wiszący,Akwedukt,Zapora wodna,Drapacz chmur,Igloo,Tipi,Jurta,Piramida,Pagoda,Meczet,Synagoga,Katedra,Ratusz,Młyn wodny,Amfiteatr,Obserwatorium astronomiczne,Stadion,Lotnisko,Dworzec kolejowy,Port morski,Tunel,Wiadukt,Wieża telewizyjna,Wieża ciśnień,Szklarnia,Bunkier,Forteca,Silos,Chata,Bungalow,Kamienica,Pałac,Klasztor,Kaplica' },
+      { id: 'w7', name: 'Parki rozrywki i wakacje', group: 'Świat i Podróże', icon: '🎡', items: 'Diabelski młyn,Kolejka górska,Karuzela,Energylandia,Disneyland,Legoland,Walizka,Paszport,Okulary przeciwsłoneczne,Ręcznik,Japonki,Kapelusz,Strój kąpielowy,Koło ratunkowe,Materac dmuchany,Maska do nurkowania,Parasol,Leżak,Parawan plażowy,Zamek z piasku,Muszla,Aparat fotograficzny,Bilet lotniczy,Plaża,Basen pływacki,Hamak,Deska surfingowa,Zjeżdżalnia wodna,Park linowy,Ogród zoologiczny,Oceanarium,Cyrk,Festiwal,Kemping,Schronisko górskie,Kolej gondolowa' },
+
+      // ==================== 8. ŻYCIE CODZIENNE (8) ====================
+      { id: 'd1', name: 'Zawody i profesje', group: 'Życie codzienne', icon: '👨‍🚒', items: 'Lekarz,Strażak,Policjant,Kucharz,Nauczyciel,Pilot (lotnictwo),Astronauta,Mechanik,Fryzjer,Stomatolog,Lekarz weterynarii,Rolnik,Fotograf,Programista,Żołnierz,Pielęgniarka,Architekt,Prawnik,Sędzia,Dziennikarz,Aktor,Muzyk,Malarz,Kelner,Listonosz,Piekarz,Krawiec,Stolarz,Elektryk,Hydraulik,Górnik,Marynarz,Bibliotekarz,Aptekarz|Farmaceuta,Spawacz,Kominiarz' },
+      { id: 'd2', name: 'Narzędzia warsztatowe', group: 'Życie codzienne', icon: '🛠️', items: 'Młotek,Wkrętak,Piła ręczna,Piła łańcuchowa,Wiertarka,Kombinerki,Klucz nastawny,Klucz imbusowy,Siekiera,Łopata,Poziomica,Przymiar wstęgowy,Drabina,Pędzel,Wałek malarski,Gwóźdź,Śruba,Nakrętka,Imadło,Pilnik,Dłuto,Szpachelka,Lutownica,Szlifierka kątowa,Scyzoryk,Grabie,Motyka,Sekator,Taczka,Klucz płaski,Kłódka,Łańcuch,Lina,Kosiarka,Konewka,Kielnia' },
+      { id: 'd3', name: 'Sprzęt kuchenny i AGD', group: 'Życie codzienne', icon: '🧺', items: 'Chłodziarka,Pralka,Suszarka bębnowa,Zmywarka,Kuchenka mikrofalowa,Odkurzacz,Robot sprzątający,Żelazko,Toster,Czajnik,Ekspres do kawy,Blender,Mikser kuchenny,Suszarka do włosów,Prostownica do włosów,Piekarnik,Kuchenka indukcyjna,Okap kuchenny,Wentylator,Gofrownica,Frytkownica,Waga kuchenna,Patelnia,Garnek,Nóż,Widelec,Łyżka,Talerz,Kubek,Deska do krojenia,Wałek do ciasta,Tarka,Durszlak,Korkociąg,Moździerz (naczynie)|Moździerz,Termos' },
+      { id: 'd4', name: 'Meble i wnętrza', group: 'Życie codzienne', icon: '🛋️', items: 'Łóżko,Kanapa,Biurko,Krzesło,Szafa,Stół,Fotel,Regał,Komoda,Stolik kawowy,Łóżko piętrowe,Szafka nocna,Kredens,Pufa,Taboret,Hoker,Krzesło biurowe,Fotel bujany,Toaletka,Wieszak,Ławka,Parawan,Hamak,Kołyska,Dywan,Lampa,Żyrandol,Lustro,Zasłony,Poduszka,Koc,Kominek,Wanna,Prysznic,Umywalka,Kran|Bateria wodociągowa' },
+      { id: 'd5', name: 'Ubrania i obuwie', group: 'Życie codzienne', icon: '👕', items: 'T-shirt,Bluza z kapturem,Dżinsy,Kurtka,Sweter,Koszula,Sukienka,Spódnica,Garnitur,Krótkie spodenki,Piżama,Płaszcz,Skarpetki,Dres,Kamizelka,Marynarka,Legginsy,Kimono,Kilt,Fartuch,Krawat,Muszka (odzież)|Muszka,Szalik,Rękawiczki,Czapka z daszkiem,Beret,Trampki,Kozaki,Sandały,Kalosze,Szpilki (obuwie)|Szpilki,Mokasyny,Glany,Kapcie,Okulary,Zegarek' },
+      { id: 'd6', name: 'Przybory szkolne i biurowe', group: 'Życie codzienne', icon: '🎒', items: 'Plecak,Ołówek,Długopis,Pióro wieczne,Linijka,Ekierka,Kątomierz,Cyrkiel,Gumka do ścierania,Temperówka,Piórnik,Zeszyt,Podręcznik,Globus,Tablica szkolna,Kreda (materiał piśmienniczy)|Kreda,Kredka,Flamaster,Zakreślacz,Nożyczki,Klej,Taśma klejąca,Zszywacz,Spinacz biurowy,Farby akwarelowe,Blok rysunkowy,Słownik,Teczka,Segregator,Dziurkacz,Mapa,Pinezka,Karteczka samoprzylepna,Liczydło,Zakładka do książki,Sztaluga' },
+      { id: 'd7', name: 'Zabawki i biwak', group: 'Życie codzienne', icon: '⛺', items: 'Lego,Miś pluszowy,Barbie,Hot Wheels,Jo-jo,Hula-hop,Piłka plażowa,Bańki mydlane,Latawiec,Bąk (zabawka)|Bąk,Fidget spinner,Plastelina,Klocki drewniane,Kolejka elektryczna,Pistolet na wodę,Tamagotchi,Konik na biegunach,Diabolo,Bumerang,Lalka,Kalejdoskop,Namiot,Ognisko,Śpiwór,Karimata,Latarka czołowa,Kijki trekkingowe,Krzesiwo,Zapałki,Zapalniczka,Manierka,Grill,Kociołek,Apteczka pierwszej pomocy,Wędka,Bidon' },
+      { id: 'd8', name: 'Święta i tradycje', group: 'Życie codzienne', icon: '🎄', items: 'Choinka,Święty Mikołaj,Bałwan (rzeźba ze śniegu)|Bałwan,Bombka,Prezent,Renifer tundrowy,Opłatek,Szopka bożonarodzeniowa,Pisanka,Zając wielkanocny,Koszyczek wielkanocny,Palma wielkanocna,Jack-o’-lantern,Czarownica,Fajerwerki,Walentynki,Marzanna,Dożynki,Znicz,Tort urodzinowy,Maska karnawałowa,Wianek,Sanie,Karp,Jemioła,Konfetti,Balon,Świeca,Dzwonek,Wieniec adwentowy,Kalendarz adwentowy,Dziadek do orzechów (figurka)|Dziadek do orzechów,Pinata,Lampion,Wachlarz,Krasnal ogrodowy' },
+
+      // ==================== 9. HISTORIA, NAUKA I KULTURA (6) ====================
+      { id: 'h1', name: 'Ciało człowieka', group: 'Historia, Nauka i Kultura', icon: '🧠', items: 'Mózgowie człowieka,Serce człowieka,Płuco,Wątroba,Żołądek,Nerka,Oko człowieka,Ucho,Nos człowieka,Zęby człowieka,Język (anatomia)|Język,Ręka,Stopa,Układ szkieletowy człowieka,Czaszka człowieka,Kręgosłup człowieka,Żebro,Mięsień,Skóra,Krew,Włosy,Paznokieć,Kolano,Łokieć,DNA,Rzęsy,Usta,Dłoń,Krtań,Jelito cienkie,Tchawica,Łopatka (anatomia)|Łopatka,Miednica,Kość udowa,Obojczyk,Trzustka' },
+      { id: 'h2', name: 'Minerały i kamienie', group: 'Historia, Nauka i Kultura', icon: '💎', items: 'Diament,Złoto,Srebro,Miedź,Żelazo,Rtęć,Siarka,Węgiel kamienny,Bursztyn,Rubin,Szafir,Szmaragd,Ametyst,Kwarc,Opal,Turkus,Malachit,Obsydian,Granit,Marmur,Bazalt,Pumeks,Wapień,Piaskowiec,Kreda (skała)|Kreda,Gips,Halit,Piryt,Topaz,Granat (minerał)|Granaty,Jadeit,Lapis lazuli,Perła,Koral szlachetny,Geoda,Meteoryt' },
+      { id: 'h3', name: 'Broń historyczna i zbroje', group: 'Historia, Nauka i Kultura', icon: '🛡️', items: 'Rycerz,Zbroja płytowa,Hełm,Tarcza,Miecz,Szabla,Topór bojowy,Włócznia,Kopia (broń)|Kopia,Łuk (broń)|Łuk,Kusza,Katapulta,Trebusz,Armata,Muszkiet,Husaria,Samuraj,Katana,Wikingowie,Gladiator,Fosa,Most zwodzony,Turniej rycerski,Maczuga,Halabarda,Sztylet,Proca,Kolczuga,Buzdygan,Morgenstern,Rapier,Floret,Nunczako,Shuriken,Tomahawk,Taran' },
+      { id: 'h4', name: 'Starożytność i mitologia', group: 'Historia, Nauka i Kultura', icon: '⚡', items: 'Zeus,Posejdon,Hades,Atena,Afrodyta,Apollo,Artemida,Ares,Hermes,Hefajstos,Hera,Herakles,Achilles,Odyseusz,Prometeusz,Ikar,Meduza (mitologia)|Meduza,Minotaur,Pegaz,Centaur,Cerber,Koń trojański,Smok wawelski,Syrenka warszawska,Jednorożec,Feniks,Gryf,Sfinks,Thor,Odyn,Anubis,Tutanchamon,Mumia,Hieroglify egipskie,Partenon,Forum Romanum' },
+      { id: 'h5', name: 'Słynne obrazy i rzeźby', group: 'Historia, Nauka i Kultura', icon: '🎨', items: 'Mona Lisa,Gwiaździsta noc,Krzyk (obraz)|Krzyk,Dama z gronostajem,Dziewczyna z perłą,Ostatnia Wieczerza (fresk Leonarda da Vinci)|Ostatnia Wieczerza,Stworzenie Adama,Słoneczniki (cykl obrazów Vincenta van Gogha)|Słoneczniki,Trwałość pamięci,Narodziny Wenus,Bitwa pod Grunwaldem (obraz Jana Matejki)|Bitwa pod Grunwaldem,Stańczyk (obraz Jana Matejki)|Stańczyk,Guernica (obraz)|Guernica,Wielka fala w Kanagawie,Dawid (rzeźba Michała Anioła),Wenus z Milo,Myśliciel (rzeźba Auguste’a Rodina)|Myśliciel,Nike z Samotraki,Pietà watykańska,Straż nocna,Pocałunek (obraz Gustava Klimta)|Pocałunek,Wolność wiodąca lud na barykady,Babie lato (obraz Józefa Chełmońskiego)|Babie lato,Czwórka (obraz Józefa Chełmońskiego)|Czwórka,Rejtan – Upadek Polski,Szał uniesień,Pomarańczarka,Amerykański gotyk,Syn człowieczy,Kobieta z parasolką,Impresja, wschód słońca,Popiersie Nefertiti,Grupa Laokoona,Dyskobol,Origami,Witraż' },
+      { id: 'h6', name: 'Postacie historyczne', group: 'Historia, Nauka i Kultura', icon: '📜', items: 'Mieszko I,Bolesław I Chrobry,Kazimierz III Wielki,Władysław II Jagiełło,Jan III Sobieski,Tadeusz Kościuszko,Józef Piłsudski,Lech Wałęsa,Jan Paweł II,Mikołaj Kopernik,Maria Skłodowska-Curie,Fryderyk Chopin,Adam Mickiewicz,Henryk Sienkiewicz,Albert Einstein,Leonardo da Vinci,Isaac Newton,Nikola Tesla,Galileusz,Karol Darwin,Thomas Edison,Napoleon Bonaparte,Juliusz Cezar,Kleopatra,Aleksander Wielki,Krzysztof Kolumb,Ferdynand Magellan,Abraham Lincoln,George Washington,Elżbieta II,Wolfgang Amadeus Mozart,Ludwig van Beethoven,William Shakespeare,Joanna d’Arc,Martin Luther King,Mahatma Gandhi' }
+    ];
+
+    // Parsowanie 65 kategorii
+    const CATEGORIES = RAW_65_CATEGORIES.map(cat => {
+      const isFlags = cat.type === 'flags';
+      const parsedItems = cat.items.split(',').map(raw => {
+        const parts = raw.split('|');
+        const answer = parts[0].trim();
+        const target = (parts[1] || parts[0]).trim();
+        if (isFlags) return { answer, iso: target.toLowerCase(), emoji: cat.icon, key: `${cat.id}:${answer}` };
+        return { answer, wiki: target, emoji: cat.icon, key: `${cat.id}:${answer}` };
+      });
+      return {
+        id: cat.id,
+        name: cat.name,
+        group: cat.group,
+        icon: cat.icon,
+        type: isFlags ? 'flags' : 'wiki',
+        allowSvg: Boolean(cat.allowSvg),
+        items: parsedItems
+      };
+    });
+
+    const PLAYER_PALETTE = [
+      { hex: '#22D3EE', bg: 'rgba(34, 211, 238, 0.22)' },
+      { hex: '#FB923C', bg: 'rgba(251, 146, 60, 0.22)' },
+      { hex: '#34D399', bg: 'rgba(52, 211, 153, 0.22)' },
+      { hex: '#C084FC', bg: 'rgba(192, 132, 252, 0.22)' },
+      { hex: '#FB7185', bg: 'rgba(251, 113, 133, 0.22)' },
+      { hex: '#FACC15', bg: 'rgba(250, 204, 21, 0.22)' }
+    ];
+
+    // =========================================================================
+    // 2. CENTRALNY STAN APLIKACJI (DOMYŚLNIE faceToFace = true -> GÓRA 180°)
+    // =========================================================================
+    const state = {
+      screen: 'menu',
+      soundEnabled: true,
+      faceToFace: true,
+      selectedThemeFilter: 'all',
+      playWholeTheme: false, // true = gra w cały wybrany dział ogólny (33 losowe zdjęcia)
+      selectedCategoryId: 'e1',
+      quickSourceTab: 'builtin',
+      quickTimeMs: 45000,
+      boardConfig: {
+        gridSize: 4,
+        playerCount: 2,
+        timeMs: 45000,
+        distribution: 'even',
+        enabledThemes: new Set(THEME_GROUPS.filter(g => g.id !== 'all').map(g => g.id))
+      },
+      board: {
+        active: false,
+        gridSize: 4,
+        players: [],
+        tiles: [],
+        currentPlayerId: 0,
+        pendingChallenge: null,
+        usedImageUrls: new Set(),
+        usedItemKeys: new Set()
+      },
+      duel: {
+        fromBoard: false,
+        categoryName: '',
+        cards: [],
+        currentCardIndex: 0,
+        nextFreshIndex: 1, // Monotoniczny kursor — po COFNIJ zawsze nowe, niepokazywane zdjęcie!
+        status: 'idle', // idle | running | paused | finished
+        activePlayer: 1,
+        lastFrameTime: 0,
+        lastTickSecond: null,
+        players: {
+          1: { name: 'Gracz 1', timeMs: 45000, score: 0, passes: 0 },
+          2: { name: 'Gracz 2', timeMs: 45000, score: 0, passes: 0 }
+        },
+        penalty: { active: false, remainingMs: 0, lastBeepSec: 3 },
+        playedLog: [],
+        history: []
+      }
+    };
+
+    // =========================================================================
+    // 3. REFERENCJE DOM
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      menuScreen: $('menuScreen'),
+      boardScreen: $('boardScreen'),
+      arenaScreen: $('arenaScreen'),
+      tabQuickDuel: $('tabQuickDuel'),
+      tabBoardMode: $('tabBoardMode'),
+      quickDuelPanel: $('quickDuelPanel'),
+      boardSetupPanel: $('boardSetupPanel'),
+      quickNameP1: $('quickNameP1'),
+      quickNameP2: $('quickNameP2'),
+      quickTimeBtns: document.querySelectorAll('.quick-time-btn'),
+      quickCustomTime: $('quickCustomTime'),
+      srcTabBuiltin: $('srcTabBuiltin'),
+      srcTabCustomCat: $('srcTabCustomCat'),
+      srcTabCustomList: $('srcTabCustomList'),
+      srcPanelBuiltin: $('srcPanelBuiltin'),
+      srcPanelCustomCat: $('srcPanelCustomCat'),
+      srcPanelCustomList: $('srcPanelCustomList'),
+      activeSelectionPill: $('activeSelectionPill'),
+      themeTilesGrid: $('themeTilesGrid'),
+      btnPlayWholeTheme: $('btnPlayWholeTheme'),
+      wholeThemeBannerTitle: $('wholeThemeBannerTitle'),
+      wholeThemeSelectedTag: $('wholeThemeSelectedTag'),
+      level2Header: $('level2Header'),
+      catSearchInput: $('catSearchInput'),
+      catCountBadge: $('catCountBadge'),
+      categoryGrid: $('categoryGrid'),
+      btnRandomCat: $('btnRandomCat'),
+      customCatInput: $('customCatInput'),
+      customListTitle: $('customListTitle'),
+      customListTextarea: $('customListTextarea'),
+      quickErrorBox: $('quickErrorBox'),
+      btnStartQuickDuel: $('btnStartQuickDuel'),
+      boardGridBtns: document.querySelectorAll('.board-grid-btn'),
+      boardPcountBtns: document.querySelectorAll('.board-pcount-btn'),
+      boardTimeBtns: document.querySelectorAll('.board-time-btn'),
+      boardThemeToggles: $('boardThemeToggles'),
+      boardPoolCountBadge: $('boardPoolCountBadge'),
+      boardErrorBox: $('boardErrorBox'),
+      distEvenBtn: $('distEvenBtn'),
+      distSingleBtn: $('distSingleBtn'),
+      boardPlayersInputs: $('boardPlayersInputs'),
+      btnStartBoardGame: $('btnStartBoardGame'),
+      boardTurnDot: $('boardTurnDot'),
+      boardTurnName: $('boardTurnName'),
+      boardUsedPhotosBadge: $('boardUsedPhotosBadge'),
+      boardScoreboard: $('boardScoreboard'),
+      boardGridContainer: $('boardGridContainer'),
+      btnEndBoardEarly: $('btnEndBoardEarly'),
+      btnBoardToMenu: $('btnBoardToMenu'),
+      arenaCategoryTitle: $('arenaCategoryTitle'),
+      arenaCardProgress: $('arenaCardProgress'),
+      btnStartOrientation: $('btnStartOrientation'),
+      btnToggleOrientation: $('btnToggleOrientation'),
+      btnMiddleUndo: $('btnMiddleUndo'),
+      btnToggleSound: $('btnToggleSound'),
+      btnPauseResume: $('btnPauseResume'),
+      btnBackFromArena: $('btnBackFromArena'),
+      p: {
+        1: {
+          panel: $('panelP1'), name: $('nameP1'), score: $('scoreP1'), timer: $('timerP1'),
+          activeStage: $('activeStageP1'), inactiveStage: $('inactiveStageP1'),
+          img: $('imgP1'), fallbackCard: $('fallbackCardP1'), fallbackEmoji: $('fallbackEmojiP1'),
+          peekBtn: $('peekBtnP1'), peekText: $('peekTextP1'),
+          btnUndoSelf: $('btnUndoSelfP1'), btnUndoPass: $('btnUndoPassP1'), undoToast: $('undoToastP1'),
+          correctFlash: $('correctFlashP1'), correctWord: $('correctWordP1'),
+          penaltyOverlay: $('penaltyOverlayP1'), penaltyWord: $('penaltyWordP1'),
+          penaltyCount: $('penaltyCountP1'), penaltyBar: $('penaltyBarP1'),
+          btnCorrect: $('btnCorrectP1'), btnPass: $('btnPassP1')
+        },
+        2: {
+          panel: $('panelP2'), name: $('nameP2'), score: $('scoreP2'), timer: $('timerP2'),
+          activeStage: $('activeStageP2'), inactiveStage: $('inactiveStageP2'),
+          img: $('imgP2'), fallbackCard: $('fallbackCardP2'), fallbackEmoji: $('fallbackEmojiP2'),
+          peekBtn: $('peekBtnP2'), peekText: $('peekTextP2'),
+          btnUndoSelf: $('btnUndoSelfP2'), btnUndoPass: $('btnUndoPassP2'), undoToast: $('undoToastP2'),
+          correctFlash: $('correctFlashP2'), correctWord: $('correctWordP2'),
+          penaltyOverlay: $('penaltyOverlayP2'), penaltyWord: $('penaltyWordP2'),
+          penaltyCount: $('penaltyCountP2'), penaltyBar: $('penaltyBarP2'),
+          btnCorrect: $('btnCorrectP2'), btnPass: $('btnPassP2')
+        }
+      },
+      loadingModal: $('loadingModal'), loadingTitle: $('loadingTitle'), loadingSub: $('loadingSub'),
+      pauseModal: $('pauseModal'), pauseModalTitle: $('pauseModalTitle'), pauseModalSub: $('pauseModalSub'), btnModalStart: $('btnModalStart'),
+      challengeModal: $('challengeModal'), chalCategoryName: $('chalCategoryName'), chalFreshInfo: $('chalFreshInfo'),
+      chalAttackerName: $('chalAttackerName'), chalDefenderName: $('chalDefenderName'),
+      chalNeutralDefenderSelect: $('chalNeutralDefenderSelect'),
+      btnCancelChallenge: $('btnCancelChallenge'), btnLaunchChallenge: $('btnLaunchChallenge'),
+      summaryModal: $('summaryModal'), winnerTitle: $('winnerTitle'), winnerSub: $('winnerSub'),
+      sumName1: $('sumName1'), sumName2: $('sumName2'), sumScore1: $('sumScore1'), sumScore2: $('sumScore2'),
+      sumPass1: $('sumPass1'), sumPass2: $('sumPass2'), sumTime1: $('sumTime1'), sumTime2: $('sumTime2'),
+      sumGallery: $('sumGallery'), sumQuickActions: $('sumQuickActions'), sumBoardActions: $('sumBoardActions'),
+      btnPlayAgainQuick: $('btnPlayAgainQuick'), btnSummaryToMenu: $('btnSummaryToMenu'),
+      btnBoardAttackAgain: $('btnBoardAttackAgain'), btnBoardReturnFloor: $('btnBoardReturnFloor'),
+      championModal: $('championModal'), championName: $('championName'), championSub: $('championSub'),
+      championRanking: $('championRanking'), btnChampionMenu: $('btnChampionMenu')
+    };
+
+    // =========================================================================
+    // 4. WEB AUDIO API — DŹWIĘKI TELEWIZYJNE (W TYM COFANIE „REWIND SWOOSH”)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      } catch (_) { return null; }
+    }
+
+    function playTone(freq, dur, type = 'sine', gainVal = 0.14, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      } catch (_) {}
+    }
+
+    const sfx = {
+      correct: () => { playTone(587, 0.09, 'triangle', 0.16, 0); playTone(880, 0.15, 'triangle', 0.18, 0.07); },
+      pass: () => { playTone(220, 0.2, 'sawtooth', 0.14, 0); playTone(165, 0.25, 'sawtooth', 0.12, 0.12); },
+      undo: () => {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(760, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.13);
+          osc.frequency.exponentialRampToValueAtTime(540, ctx.currentTime + 0.22);
+          gain.gain.setValueAtTime(0.16, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.26);
+        } catch (_) {}
+      },
+      penaltyTick: () => playTone(350, 0.05, 'square', 0.06, 0),
+      penaltyDone: () => playTone(660, 0.09, 'sine', 0.12, 0),
+      dangerTick: () => playTone(980, 0.05, 'sine', 0.09, 0),
+      fanfare: () => {
+        playTone(523, 0.14, 'triangle', 0.18, 0);
+        playTone(659, 0.14, 'triangle', 0.18, 0.13);
+        playTone(784, 0.14, 'triangle', 0.18, 0.26);
+        playTone(1046, 0.4, 'triangle', 0.22, 0.39);
+      }
+    };
+
+    // =========================================================================
+    // 5. ŚCISŁY SILNIK WERYFIKACJI ZDJĘĆ (ZERO LOSOWYCH OBRAZKÓW, ZERO LOGO/BUDYNKÓW)
+    // =========================================================================
+    const BAD_IMAGE_INDICATORS = [
+      'disambig', 'question_book', 'commons-logo', 'wiki_letter', 'edit-clear',
+      'ambox', 'padlock', 'signature', 'autograph', 'wordmark', 'text_logo',
+      'logo_of', 'locator', 'location_map', 'blank_map', 'map_of', 'mapa_',
+      'coat_of_arms', 'herb_', 'portrait_placeholder', 'no_image', 'symbol_',
+      'headquarters', 'siedziba', 'building', 'factory', 'fabryka'
+    ];
+
+    function isValidThumbnailUrl(url, { allowSvg = false, isFlags = false } = {}) {
+      if (!url || typeof url !== 'string') return false;
+      const low = url.toLowerCase();
+      if (!allowSvg && low.includes('.svg')) return false;
+      if (!isFlags && low.includes('flag_of')) return false;
+      for (const bad of BAD_IMAGE_INDICATORS) {
+        if (low.includes(bad)) return false;
+      }
+      return true;
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /**
+     * Pobiera wsadowo miniatury + angielskie langlinks z Wikipedii (paczki po 18)
+     */
+    async function fetchWikiBatchWithLanglinks(titles, lang = 'pl', { allowSvg = false, isFlags = false, fetchEnLinks = true } = {}) {
+      const thumbMap = new Map();
+      const enLinkMap = new Map();
+      const unique = [...new Set(titles.filter(Boolean))];
+      const batches = [];
+      for (let i = 0; i < unique.length; i += 18) batches.push(unique.slice(i, i + 18));
+
+      await Promise.all(batches.map(async (batch) => {
+        const paramsObj = {
+          action: 'query', format: 'json', origin: '*', redirects: '1',
+          prop: fetchEnLinks ? 'pageimages|langlinks' : 'pageimages',
+          piprop: 'thumbnail', pithumbsize: '640', pilicense: 'any',
+          titles: batch.join('|')
+        };
+        if (fetchEnLinks) {
+          paramsObj.lllang = 'en';
+          paramsObj.lllimit = '500';
+        }
+        const params = new URLSearchParams(paramsObj);
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const res = await fetch(`https://${lang}.wikipedia.org/w/api.php?${params}`, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const data = await res.json();
+          const q = data && data.query;
+          if (!q || !q.pages) return;
+
+          const norm = new Map((q.normalized || []).map(n => [n.from, n.to]));
+          const redir = new Map((q.redirects || []).map(r => [r.from, r.to]));
+          const pageByTitle = new Map();
+          Object.values(q.pages).forEach(p => {
+            if (p && p.title) pageByTitle.set(p.title, p);
+          });
+
+          batch.forEach(orig => {
+            let cur = orig;
+            if (norm.has(cur)) cur = norm.get(cur);
+            if (redir.has(cur)) cur = redir.get(cur);
+            const page = pageByTitle.get(cur);
+            if (!page) return;
+            const src = page.thumbnail && page.thumbnail.source;
+            if (isValidThumbnailUrl(src, { allowSvg, isFlags })) {
+              thumbMap.set(orig, src);
+            }
+            if (fetchEnLinks && Array.isArray(page.langlinks) && page.langlinks[0] && page.langlinks[0]['*']) {
+              enLinkMap.set(orig, page.langlinks[0]['*']);
+            }
+          });
+        } catch (_) {}
+      }));
+
+      return { thumbMap, enLinkMap };
+    }
+
+    /**
+     * Ładuje dokładnie 33 zweryfikowane, tematyczne zdjęcia dla listy elementów
+     * (ZERO losowego wyszukiwania — wyłącznie dokładne artykuły PL + dokładny fallback EN przez langlinks!)
+     */
+    async function loadVerifiedDeckFromItems(rawItems, { allowSvg = false, isFlags = false, excludeUrls = null, excludeKeys = null } = {}) {
+      let pool = shuffleArray(rawItems);
+      if (excludeKeys && excludeKeys.size > 0) {
+        const fresh = pool.filter(it => !excludeKeys.has(it.key));
+        if (fresh.length >= 5) pool = fresh;
+      }
+
+      if (isFlags) {
+        let flagCards = pool.map(it => ({
+          answer: it.answer,
+          imageUrl: `https://flagcdn.com/w640/${it.iso}.png`,
+          emoji: it.emoji,
+          key: it.key
+        }));
+        if (excludeUrls && excludeUrls.size > 0) {
+          const fresh = flagCards.filter(c => !excludeUrls.has(c.imageUrl));
+          if (fresh.length >= 5) flagCards = fresh;
+        }
+        return flagCards.slice(0, 33);
+      }
+
+      // Krok 1: Polska Wikipedia + langlinks (paczki po 18)
+      const { thumbMap: plThumbs, enLinkMap } = await fetchWikiBatchWithLanglinks(
+        pool.map(i => i.wiki), 'pl', { allowSvg, isFlags: false, fetchEnLinks: true }
+      );
+
+      // Krok 2: Dokładny fallback na angielską Wikipedię TYLKO przez langlinks dla brakujących
+      const missingEnTitles = [];
+      const origByEnTitle = new Map();
+      pool.forEach(it => {
+        if (!plThumbs.has(it.wiki) && enLinkMap.has(it.wiki)) {
+          const enT = enLinkMap.get(it.wiki);
+          missingEnTitles.push(enT);
+          origByEnTitle.set(enT, it.wiki);
+        }
+      });
+
+      const enThumbs = new Map();
+      if (missingEnTitles.length > 0) {
+        const resEn = await fetchWikiBatchWithLanglinks(missingEnTitles, 'en', { allowSvg, isFlags: false, fetchEnLinks: false });
+        resEn.thumbMap.forEach((url, enTitle) => {
+          const origWiki = origByEnTitle.get(enTitle);
+          if (origWiki) enThumbs.set(origWiki, url);
+        });
+      }
+
+      // Krok 3: Złożenie talii wyłącznie ze zweryfikowanych, unikalnych zdjęć
+      const verified = [];
+      const seenUrl = new Set();
+      for (const it of pool) {
+        const url = plThumbs.get(it.wiki) || enThumbs.get(it.wiki) || null;
+        if (!url) continue;
+        if (seenUrl.has(url)) continue;
+        if (excludeUrls && excludeUrls.has(url)) continue;
+        seenUrl.add(url);
+        verified.push({ answer: it.answer, imageUrl: url, emoji: it.emoji, key: it.key });
+        if (verified.length >= 33) break;
+      }
+
+      // Jeśli w trybie planszowym po wykluczeniu zostało < 5 kart, pozwól na recykling tej jednej kategorii
+      if (verified.length < 5 && (excludeUrls || excludeKeys)) {
+        return loadVerifiedDeckFromItems(rawItems, { allowSvg, isFlags, excludeUrls: null, excludeKeys: null });
+      }
+
+      return verified;
+    }
+
+    async function loadWholeThemeDeck(themeId) {
+      const catsInTheme = CATEGORIES.filter(c => c.group === themeId);
+      const mixedItems = [];
+      catsInTheme.forEach(cat => {
+        cat.items.forEach(it => {
+          mixedItems.push({ ...it, isFlags: cat.type === 'flags', allowSvg: cat.allowSvg });
+        });
+      });
+
+      const selected = shuffleArray(mixedItems).slice(0, 48);
+      const flagItems = selected.filter(i => i.isFlags);
+      const wikiItems = selected.filter(i => !i.isFlags);
+
+      const results = [];
+      flagItems.forEach(it => {
+        results.push({ answer: it.answer, imageUrl: `https://flagcdn.com/w640/${it.iso}.png`, emoji: it.emoji, key: it.key });
+      });
+
+      if (wikiItems.length > 0) {
+        const wikiCards = await loadVerifiedDeckFromItems(wikiItems, { allowSvg: false, isFlags: false });
+        results.push(...wikiCards);
+      }
+
+      return shuffleArray(results).slice(0, 33);
+    }
+
+    async function loadCustomCategoryDeck(queryText) {
+      const params = new URLSearchParams({
+        action: 'query', format: 'json', origin: '*', generator: 'search',
+        gsrsearch: queryText, gsrlimit: '45', prop: 'pageimages',
+        piprop: 'thumbnail', pithumbsize: '640', pilicense: 'any'
+      });
+      const cards = [];
+      const seen = new Set();
+      try {
+        const res = await fetch(`https://pl.wikipedia.org/w/api.php?${params}`);
+        if (res.ok) {
+          const data = await res.json();
+          Object.values((data && data.query && data.query.pages) || {}).forEach(p => {
+            const title = p.title || '';
+            const low = title.toLowerCase();
+            const src = p.thumbnail && p.thumbnail.source;
+            if (isValidThumbnailUrl(src, { allowSvg: false, isFlags: false }) &&
+                !low.includes('ujednoznacznienie') && !low.startsWith('lista ') && !low.startsWith('kategoria:')) {
+              const clean = title.replace(/\s*\([^)]*\)\s*$/g, '').trim() || title;
+              if (!seen.has(clean.toLowerCase())) {
+                seen.add(clean.toLowerCase());
+                cards.push({ answer: clean, imageUrl: src, emoji: '🔍', key: `custom:${clean}` });
+              }
+            }
+          });
+        }
+      } catch (_) {}
+      return shuffleArray(cards).slice(0, 33);
+    }
+
+    async function loadCustomListDeck(rawText) {
+      const words = [...new Set(rawText.split(/[\n,;]+/).map(w => w.trim()).filter(Boolean))];
+      const items = words.map(w => ({ answer: w, wiki: w, emoji: '📝', key: `list:${w}` }));
+      const cards = await loadVerifiedDeckFromItems(items, { allowSvg: false, isFlags: false });
+      return cards.length > 0 ? cards : items.map(i => ({ answer: i.answer, imageUrl: null, emoji: '📝', key: i.key }));
+    }
+
+    // =========================================================================
+    // 6. MENU GŁÓWNE — DWUPOZIOMOWY WYBÓR (9 DZIAŁÓW + 65 KATEGORII)
+    // =========================================================================
+    function updateActiveSelectionPill() {
+      if (state.quickSourceTab === 'customCat') {
+        el.activeSelectionPill.textContent = `Wybrano: 🔍 Własna kategoria`;
+        return;
+      }
+      if (state.quickSourceTab === 'customList') {
+        el.activeSelectionPill.textContent = `Wybrano: 📝 Własna lista`;
+        return;
+      }
+      if (state.playWholeTheme && state.selectedThemeFilter !== 'all') {
+        const g = THEME_GROUPS.find(t => t.id === state.selectedThemeFilter);
+        el.activeSelectionPill.textContent = `Wybrano dział: ${g ? g.icon : '🌟'} ${g ? g.name : ''} (33 losowe)`;
+      } else {
+        const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId) || CATEGORIES[0];
+        el.activeSelectionPill.textContent = `Wybrano: ${cat.icon} ${cat.name}`;
+      }
+    }
+
+    function renderThemeTiles() {
+      el.themeTilesGrid.innerHTML = '';
+      THEME_GROUPS.forEach(theme => {
+        const count = theme.id === 'all'
+          ? CATEGORIES.length
+          : CATEGORIES.filter(c => c.group === theme.id).length;
+        const isActive = state.selectedThemeFilter === theme.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? `btn-press p-2.5 rounded-2xl bg-gradient-to-br ${theme.accent} border-2 text-left flex items-center gap-2 shadow-lg`
+          : 'btn-press p-2.5 rounded-2xl bg-slate-950/85 hover:bg-slate-900 border border-slate-800 text-left flex items-center gap-2';
+        btn.innerHTML = `
+          <span class="text-xl shrink-0">${theme.icon}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-black ${isActive ? 'text-white' : 'text-slate-200'} truncate">${theme.name}</div>
+            <div class="text-[10px] font-bold ${isActive ? 'text-amber-200' : 'text-slate-400'}">${count} kat.</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedThemeFilter = theme.id;
+          state.playWholeTheme = false;
+          renderThemeTiles();
+          renderCategoryGrid(el.catSearchInput.value);
+          updateActiveSelectionPill();
+        });
+        el.themeTilesGrid.appendChild(btn);
+      });
+
+      // Baner "Zagraj w cały dział ogólny"
+      if (state.selectedThemeFilter !== 'all') {
+        const g = THEME_GROUPS.find(t => t.id === state.selectedThemeFilter);
+        el.wholeThemeBannerTitle.textContent = `▶ Zagraj w cały dział ogólny: ${g.icon} ${g.name}`;
+        el.btnPlayWholeTheme.classList.remove('hidden');
+        if (state.playWholeTheme) {
+          el.btnPlayWholeTheme.className = 'btn-press w-full px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400/35 via-emerald-500/25 to-cyan-500/25 border-2 border-emerald-400 text-left flex items-center justify-between gap-3 shadow-lg';
+          el.wholeThemeSelectedTag.textContent = '✓ WYBRANO';
+          el.wholeThemeSelectedTag.className = 'px-2.5 py-1 rounded-xl bg-emerald-400 text-slate-950 text-[11px] font-black shrink-0';
+        } else {
+          el.btnPlayWholeTheme.className = 'btn-press w-full px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-cyan-500/15 to-emerald-500/15 hover:brightness-110 border-2 border-amber-400/80 text-left flex items-center justify-between gap-3 shadow-lg';
+          el.wholeThemeSelectedTag.textContent = 'WYBIERZ DZIAŁ';
+          el.wholeThemeSelectedTag.className = 'px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-black shrink-0';
+        }
+      } else {
+        el.btnPlayWholeTheme.classList.add('hidden');
+      }
+    }
+
+    function getVisibleCategories(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      return CATEGORIES.filter(cat => {
+        if (state.selectedThemeFilter !== 'all' && cat.group !== state.selectedThemeFilter) return false;
+        if (q && !cat.name.toLowerCase().includes(q) && !cat.group.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderCategoryGrid(filter = '') {
+      const visible = getVisibleCategories(filter);
+      el.categoryGrid.innerHTML = '';
+
+      visible.forEach(cat => {
+        const isSel = !state.playWholeTheme && cat.id === state.selectedCategoryId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSel
+          ? 'btn-press p-2 rounded-xl bg-cyan-500/20 border-2 border-cyan-400 text-left flex items-center gap-2 shadow'
+          : 'btn-press p-2 rounded-xl bg-slate-950/85 hover:bg-slate-900 border border-slate-800 text-left flex items-center gap-2';
+        btn.innerHTML = `
+          <span class="text-lg shrink-0">${cat.icon}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold ${isSel ? 'text-white' : 'text-slate-200'} truncate">${cat.name}</div>
+            <div class="text-[10px] font-semibold ${isSel ? 'text-cyan-300' : 'text-slate-400'} truncate">${cat.group} • 33 zdjęcia</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.playWholeTheme = false;
+          state.selectedCategoryId = cat.id;
+          renderThemeTiles();
+          renderCategoryGrid(el.catSearchInput.value);
+          updateActiveSelectionPill();
+        });
+        el.categoryGrid.appendChild(btn);
+      });
+
+      el.catCountBadge.textContent = `${visible.length} kategorii`;
+      el.level2Header.textContent = state.selectedThemeFilter === 'all'
+        ? `Poziom 2 • Lub wybierz konkretną kategorię (${visible.length})`
+        : `Poziom 2 • Kategorie w dziale „${state.selectedThemeFilter}” (${visible.length})`;
+    }
+
+    async function launchQuickDuel() {
+      el.quickErrorBox.classList.add('hidden');
+      const p1Name = el.quickNameP1.value.trim() || 'Gracz 1';
+      const p2Name = el.quickNameP2.value.trim() || 'Gracz 2';
+      let categoryName = '';
+      let cards = [];
+
+      el.loadingModal.classList.remove('hidden');
+
+      if (state.quickSourceTab === 'builtin') {
+        if (state.playWholeTheme && state.selectedThemeFilter !== 'all') {
+          const g = THEME_GROUPS.find(t => t.id === state.selectedThemeFilter);
+          categoryName = `${g.icon} Dział: ${g.name}`;
+          el.loadingTitle.textContent = `Dział: ${g.name}`;
+          el.loadingSub.textContent = 'Losowanie i weryfikacja 33 zdjęć z całego działu...';
+          cards = await loadWholeThemeDeck(state.selectedThemeFilter);
+        } else {
+          const cat = CATEGORIES.find(c => c.id === state.selectedCategoryId) || CATEGORIES[0];
+          categoryName = `${cat.icon} ${cat.name}`;
+          el.loadingTitle.textContent = cat.name;
+          el.loadingSub.textContent = cat.type === 'flags' ? 'Pobieranie 33 flag...' : 'Weryfikacja 33 dokładnych zdjęć...';
+          cards = await loadVerifiedDeckFromItems(cat.items, { allowSvg: cat.allowSvg, isFlags: cat.type === 'flags' });
+        }
+      } else if (state.quickSourceTab === 'customCat') {
+        const q = el.customCatInput.value.trim();
+        if (!q) {
+          el.loadingModal.classList.add('hidden');
+          el.quickErrorBox.textContent = 'Wpisz nazwę własnej kategorii!';
+          el.quickErrorBox.classList.remove('hidden');
+          return;
+        }
+        categoryName = `🔍 ${q}`;
+        el.loadingTitle.textContent = q;
+        el.loadingSub.textContent = 'Szukanie i filtracja do 33 zdjęć...';
+        cards = await loadCustomCategoryDeck(q);
+        if (cards.length < 3) {
+          el.loadingModal.classList.add('hidden');
+          el.quickErrorBox.textContent = 'Za mało czystych zdjęć dla tej frazy. Wpisz bardziej ogólny temat.';
+          el.quickErrorBox.classList.remove('hidden');
+          return;
+        }
+      } else {
+        const raw = el.customListTextarea.value.trim();
+        if (!raw) {
+          el.loadingModal.classList.add('hidden');
+          el.quickErrorBox.textContent = 'Wpisz przynajmniej kilka haseł!';
+          el.quickErrorBox.classList.remove('hidden');
+          return;
+        }
+        categoryName = `📝 ${el.customListTitle.value.trim() || 'Własna lista'}`;
+        el.loadingTitle.textContent = 'Własna lista';
+        el.loadingSub.textContent = 'Dopasowywanie zdjęć...';
+        cards = await loadCustomListDeck(raw);
+      }
+
+      el.loadingModal.classList.add('hidden');
+      if (!cards.length) {
+        el.quickErrorBox.textContent = 'Nie udało się załadować zdjęć. Sprawdź połączenie i spróbuj ponownie.';
+        el.quickErrorBox.classList.remove('hidden');
+        return;
+      }
+
+      startArenaDuel({ fromBoard: false, categoryName, cards, p1Name, p2Name, timeMs: state.quickTimeMs });
+    }
+
+    // =========================================================================
+    // 7. TRYB PLANSZOWY — ZERO DUPLIKATÓW KATEGORII I ZERO DUPLIKATÓW ZDJĘĆ
+    // =========================================================================
+    function renderBoardThemeToggles() {
+      el.boardThemeToggles.innerHTML = '';
+      THEME_GROUPS.filter(g => g.id !== 'all').forEach(g => {
+        const on = state.boardConfig.enabledThemes.has(g.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = on
+          ? 'btn-press px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-cyan-500/20 border border-cyan-400 text-cyan-200'
+          : 'btn-press px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-950 border border-slate-800 text-slate-500';
+        btn.textContent = `${g.icon} ${g.name}`;
+        btn.addEventListener('click', () => {
+          if (state.boardConfig.enabledThemes.has(g.id)) {
+            if (state.boardConfig.enabledThemes.size > 1) state.boardConfig.enabledThemes.delete(g.id);
+          } else {
+            state.boardConfig.enabledThemes.add(g.id);
+          }
+          renderBoardThemeToggles();
+        });
+        el.boardThemeToggles.appendChild(btn);
+      });
+
+      const poolCount = CATEGORIES.filter(c => state.boardConfig.enabledThemes.has(c.group)).length;
+      const needed = state.boardConfig.gridSize * state.boardConfig.gridSize;
+      el.boardPoolCountBadge.textContent = `${poolCount} kategorii (wymagane: ${needed})`;
+      el.boardPoolCountBadge.className = poolCount >= needed
+        ? 'text-[11px] font-bold text-emerald-300'
+        : 'text-[11px] font-bold text-rose-400';
+    }
+
+    function renderBoardPlayerInputs() {
+      el.boardPlayersInputs.innerHTML = '';
+      for (let i = 0; i < state.boardConfig.playerCount; i++) {
+        const pal = PLAYER_PALETTE[i % PLAYER_PALETTE.length];
+        const wrap = document.createElement('div');
+        wrap.className = 'relative';
+        wrap.innerHTML = `
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full" style="background:${pal.hex};"></span>
+          <input id="boardPName_${i}" type="text" value="Gracz ${i + 1}" maxlength="14"
+            class="w-full pl-7 pr-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-bold text-white" />
+        `;
+        el.boardPlayersInputs.appendChild(wrap);
+      }
+    }
+
+    function createBoardGame() {
+      el.boardErrorBox.classList.add('hidden');
+      const size = state.boardConfig.gridSize;
+      const total = size * size;
+      const poolCats = CATEGORIES.filter(c => state.boardConfig.enabledThemes.has(c.group));
+
+      if (poolCats.length < total) {
+        el.boardErrorBox.textContent = `Wybrano za mało działów (${poolCats.length} kategorii) dla planszy ${size}×${size} (${total} pól). Włącz więcej działów!`;
+        el.boardErrorBox.classList.remove('hidden');
+        return;
+      }
+
+      const pCount = state.boardConfig.playerCount;
+      const players = [];
+      for (let i = 0; i < pCount; i++) {
+        const inp = $(`boardPName_${i}`);
+        players.push({
+          id: i,
+          name: (inp && inp.value.trim()) || `Gracz ${i + 1}`,
+          color: PLAYER_PALETTE[i % PLAYER_PALETTE.length]
+        });
+      }
+
+      // Ściśle unikalne kategorie na planszy (Fisher-Yates bez powtórek)
+      const tiles = shuffleArray(poolCats).slice(0, total).map((cat, idx) => ({
+        idx, categoryId: cat.id, categoryName: cat.name, icon: cat.icon, ownerId: null
+      }));
+
+      if (state.boardConfig.distribution === 'even') {
+        shuffleArray(tiles.map((_, i) => i)).forEach((tIdx, i) => { tiles[tIdx].ownerId = i % pCount; });
+      } else {
+        const spots = [0, total - 1, size - 1, total - size, Math.floor(size / 2), total - 1 - Math.floor(size / 2)];
+        players.forEach((p, i) => { tiles[spots[i % spots.length]].ownerId = p.id; });
+      }
+
+      state.board = {
+        active: true,
+        gridSize: size,
+        players,
+        tiles,
+        currentPlayerId: 0,
+        pendingChallenge: null,
+        usedImageUrls: new Set(),
+        usedItemKeys: new Set()
+      };
+      switchScreen('board');
+      renderBoardScreen();
+    }
+
+    function getNeighbors(idx, size) {
+      const r = Math.floor(idx / size), c = idx % size, out = [];
+      if (r > 0) out.push((r - 1) * size + c);
+      if (r < size - 1) out.push((r + 1) * size + c);
+      if (c > 0) out.push(r * size + c - 1);
+      if (c < size - 1) out.push(r * size + c + 1);
+      return out;
+    }
+
+    function countTiles(pid) { return state.board.tiles.filter(t => t.ownerId === pid).length; }
+
+    function renderBoardScreen() {
+      const b = state.board;
+      const cur = b.players[b.currentPlayerId];
+      el.boardTurnName.textContent = cur.name;
+      el.boardTurnDot.style.background = cur.color.hex;
+      el.boardUsedPhotosBadge.textContent = `Użyte zdjęcia: ${b.usedItemKeys.size}`;
+
+      el.boardScoreboard.innerHTML = b.players.map(p => {
+        const cnt = countTiles(p.id);
+        const isTurn = p.id === b.currentPlayerId;
+        return `<div class="px-2.5 py-1 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 ${cnt === 0 ? 'opacity-35' : ''}"
+          style="background:${isTurn ? p.color.bg : 'rgba(15,23,42,0.8)'}; border-color:${isTurn ? p.color.hex : '#334155'};">
+          <span class="w-2 h-2 rounded-full" style="background:${p.color.hex}"></span>
+          <span class="text-white">${p.name}</span>
+          <span class="px-1.5 rounded bg-slate-950 text-slate-200 tabular-nums">${cnt}</span>
+        </div>`;
+      }).join('');
+
+      const targets = new Set();
+      b.tiles.forEach(t => {
+        if (t.ownerId === b.currentPlayerId) {
+          getNeighbors(t.idx, b.gridSize).forEach(n => { if (b.tiles[n].ownerId !== b.currentPlayerId) targets.add(n); });
+        }
+      });
+
+      el.boardGridContainer.style.gridTemplateColumns = `repeat(${b.gridSize}, minmax(0, 1fr))`;
+      el.boardGridContainer.innerHTML = '';
+
+      b.tiles.forEach(tile => {
+        const owner = tile.ownerId !== null ? b.players[tile.ownerId] : null;
+        const isTarget = targets.has(tile.idx);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.disabled = !isTarget;
+        cell.className = `relative aspect-square rounded-xl border-2 p-1 flex flex-col items-center justify-center text-center gap-0.5 ${isTarget ? 'tile-target' : ''}`;
+        cell.style.background = owner ? owner.color.bg : 'rgba(15,23,42,0.85)';
+        cell.style.borderColor = owner ? (tile.ownerId === b.currentPlayerId ? owner.color.hex : 'rgba(255,255,255,0.22)') : '#475569';
+        cell.innerHTML = `
+          <span class="absolute top-1 left-1 px-1 rounded text-[9px] font-black" style="background:${owner ? owner.color.hex : '#334155'}; color:${owner ? '#040814' : '#cbd5e1'};">${owner ? owner.name.slice(0, 2).toUpperCase() : '—'}</span>
+          <span class="${b.gridSize >= 6 ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'} leading-none mt-2">${tile.icon}</span>
+          <span class="text-[9px] sm:text-[11px] font-extrabold text-white leading-tight line-clamp-2">${tile.categoryName}</span>
+        `;
+        if (isTarget) cell.addEventListener('click', () => openChallengeModal(tile.idx));
+        el.boardGridContainer.appendChild(cell);
+      });
+    }
+
+    function openChallengeModal(tileIdx) {
+      const b = state.board, tile = b.tiles[tileIdx], attacker = b.players[b.currentPlayerId];
+      const cat = CATEGORIES.find(c => c.id === tile.categoryId) || CATEGORIES[0];
+      const freshCount = cat.items.filter(it => !b.usedItemKeys.has(it.key)).length;
+
+      el.chalCategoryName.textContent = `${tile.icon} ${tile.categoryName}`;
+      el.chalFreshInfo.textContent = `Dostępne nowe zdjęcia w tej kategorii: ${Math.min(33, freshCount)}`;
+      el.chalAttackerName.textContent = attacker.name;
+
+      let defenderId = tile.ownerId;
+      if (defenderId === null) {
+        const cands = b.players.filter(p => p.id !== attacker.id && countTiles(p.id) > 0);
+        const list = cands.length ? cands : b.players.filter(p => p.id !== attacker.id);
+        defenderId = list[0].id;
+        el.chalDefenderName.classList.add('hidden');
+        el.chalNeutralDefenderSelect.classList.remove('hidden');
+        el.chalNeutralDefenderSelect.innerHTML = list.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      } else {
+        el.chalDefenderName.classList.remove('hidden');
+        el.chalNeutralDefenderSelect.classList.add('hidden');
+        el.chalDefenderName.textContent = b.players[defenderId].name;
+      }
+      b.pendingChallenge = { tileIdx, attackerId: attacker.id, defenderId };
+      el.challengeModal.classList.remove('hidden');
+    }
+
+    async function launchBoardChallengeDuel() {
+      const chal = state.board.pendingChallenge;
+      if (!chal) return;
+      if (!el.chalNeutralDefenderSelect.classList.contains('hidden')) chal.defenderId = Number(el.chalNeutralDefenderSelect.value);
+      el.challengeModal.classList.add('hidden');
+
+      const tile = state.board.tiles[chal.tileIdx];
+      const cat = CATEGORIES.find(c => c.id === tile.categoryId) || CATEGORIES[0];
+      el.loadingModal.classList.remove('hidden');
+      el.loadingTitle.textContent = cat.name;
+      el.loadingSub.textContent = 'Weryfikacja nowych zdjęć (bez powtórek)...';
+      const cards = await loadVerifiedDeckFromItems(cat.items, {
+        allowSvg: cat.allowSvg,
+        isFlags: cat.type === 'flags',
+        excludeUrls: state.board.usedImageUrls,
+        excludeKeys: state.board.usedItemKeys
+      });
+      el.loadingModal.classList.add('hidden');
+
+      startArenaDuel({
+        fromBoard: true,
+        categoryName: `${cat.icon} ${cat.name}`,
+        cards,
+        p1Name: state.board.players[chal.attackerId].name,
+        p2Name: state.board.players[chal.defenderId].name,
+        timeMs: state.boardConfig.timeMs
+      });
+    }
+
+    function absorbTerritory(startIdx, fromId, toId) {
+      const b = state.board, q = [startIdx], vis = new Set([startIdx]);
+      while (q.length) {
+        const cur = q.shift();
+        b.tiles[cur].ownerId = toId;
+        getNeighbors(cur, b.gridSize).forEach(n => {
+          if (!vis.has(n) && b.tiles[n].ownerId === fromId) { vis.add(n); q.push(n); }
+        });
+      }
+    }
+
+    function applyBoardConquest(winnerSide) {
+      const b = state.board, chal = b.pendingChallenge;
+      if (!chal) return;
+      const winId = winnerSide === 1 ? chal.attackerId : chal.defenderId;
+      const loseId = winnerSide === 1 ? chal.defenderId : chal.attackerId;
+      const tile = b.tiles[chal.tileIdx];
+
+      if (winnerSide === 1) {
+        if (tile.ownerId !== null && tile.ownerId !== winId) absorbTerritory(chal.tileIdx, tile.ownerId, winId);
+        else tile.ownerId = winId;
+      } else {
+        const atkNeigh = getNeighbors(chal.tileIdx, b.gridSize).find(n => b.tiles[n].ownerId === loseId);
+        if (atkNeigh !== undefined) absorbTerritory(atkNeigh, loseId, winId);
+        if (tile.ownerId === null) tile.ownerId = winId;
+      }
+      b.currentPlayerId = winId;
+      b.pendingChallenge = null;
+    }
+
+    function checkBoardChampion(forceEnd = false) {
+      const b = state.board;
+      const counts = b.players.map(p => ({ p, cnt: countTiles(p.id) })).sort((a, b) => b.cnt - a.cnt);
+      if (counts[0].cnt === b.tiles.length || counts.filter(x => x.cnt > 0).length <= 1 || forceEnd) {
+        el.championName.textContent = counts[0].p.name;
+        el.championName.style.color = counts[0].p.color.hex;
+        el.championSub.textContent = `Zdobyte pola: ${counts[0].cnt} / ${b.tiles.length}`;
+        el.championRanking.innerHTML = counts.map((x, i) => `<div class="flex justify-between py-0.5"><span>${i + 1}. ${x.p.name}</span><strong class="text-amber-300">${x.cnt} pól</strong></div>`).join('');
+        el.championModal.classList.remove('hidden');
+        sfx.fanfare();
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 8. ARENA POJEDYNKU + COFANIE POMYŁKI Z NOWYM OBRAZKIEM
+    // =========================================================================
+    function markCardUsedInBoard(card) {
+      if (!state.duel.fromBoard || !card) return;
+      if (card.imageUrl) state.board.usedImageUrls.add(card.imageUrl);
+      if (card.key) state.board.usedItemKeys.add(card.key);
+    }
+
+    function startArenaDuel({ fromBoard, categoryName, cards, p1Name, p2Name, timeMs }) {
+      const d = state.duel;
+      d.fromBoard = fromBoard;
+      d.categoryName = categoryName;
+      d.cards = cards;
+      d.currentCardIndex = 0;
+      d.nextFreshIndex = 1;
+      d.status = 'idle';
+      d.activePlayer = 1;
+      d.lastTickSecond = null;
+      d.players[1] = { name: p1Name, timeMs, score: 0, passes: 0 };
+      d.players[2] = { name: p2Name, timeMs, score: 0, passes: 0 };
+      d.penalty = { active: false, remainingMs: 0, lastBeepSec: 3 };
+      d.playedLog = [];
+      d.history = [];
+
+      el.arenaCategoryTitle.textContent = categoryName;
+      el.p[1].name.textContent = p1Name;
+      el.p[2].name.textContent = p2Name;
+      [1, 2].forEach(n => {
+        el.p[n].penaltyOverlay.classList.add('hidden');
+        el.p[n].correctFlash.classList.add('hidden');
+        el.p[n].undoToast.classList.add('hidden');
+        el.p[n].peekBtn.classList.remove('answer-revealed');
+      });
+
+      el.pauseModalTitle.textContent = 'Gotowi do pojedynku?';
+      el.pauseModalSub.innerHTML = `<strong class="text-amber-300">${categoryName}</strong><br>Zaczyna <strong class="text-cyan-300">${p1Name}</strong>!`;
+      el.btnModalStart.textContent = '▶ START POJEDYNKU';
+      el.pauseModal.classList.remove('hidden');
+      el.summaryModal.classList.add('hidden');
+
+      switchScreen('arena');
+      updateOrientationUI();
+      loadCurrentCardToArena();
+      updateArenaUI();
+    }
+
+    function advanceToNextFreshCard() {
+      const d = state.duel;
+      if (!d.cards.length) return;
+      d.currentCardIndex = d.nextFreshIndex % d.cards.length;
+      d.nextFreshIndex++;
+    }
+
+    function pushUndoSnapshot(actionType, actor) {
+      const d = state.duel;
+      d.history.push({
+        activePlayer: d.activePlayer,
+        p1Time: d.players[1].timeMs,
+        p2Time: d.players[2].timeMs,
+        p1Score: d.players[1].score,
+        p2Score: d.players[2].score,
+        p1Pass: d.players[1].passes,
+        p2Pass: d.players[2].passes,
+        playedLogLen: d.playedLog.length,
+        actionType,
+        actor
+      });
+    }
+
+    function undoLastMove() {
+      const d = state.duel;
+      if (d.history.length === 0 || d.status === 'finished') return;
+
+      const snap = d.history.pop();
+
+      // 1. Natychmiast anuluj ewentualną karę 3s PAS
+      d.penalty.active = false;
+      d.penalty.remainingMs = 0;
+      el.p[1].penaltyOverlay.classList.add('hidden');
+      el.p[2].penaltyOverlay.classList.add('hidden');
+      el.p[1].correctFlash.classList.add('hidden');
+      el.p[2].correctFlash.classList.add('hidden');
+
+      // 2. Przywróć turę, oba zegary i wyniki
+      d.activePlayer = snap.activePlayer;
+      d.players[1].timeMs = snap.p1Time;
+      d.players[2].timeMs = snap.p2Time;
+      d.players[1].score = snap.p1Score;
+      d.players[2].score = snap.p2Score;
+      d.players[1].passes = snap.p1Pass;
+      d.players[2].passes = snap.p2Pass;
+      d.playedLog.length = snap.playedLogLen;
+      d.lastTickSecond = null;
+      d.lastFrameTime = performance.now();
+
+      // 3. KLUCZOWE: Zawsze pokaż NOWE, niepokazywane jeszcze zdjęcie!
+      advanceToNextFreshCard();
+
+      sfx.undo();
+      loadCurrentCardToArena();
+      updateArenaUI();
+
+      // Toast na połowie gracza, do którego wróciła kolej
+      const toast = el.p[d.activePlayer].undoToast;
+      toast.classList.remove('hidden', 'undo-toast-show');
+      void toast.offsetWidth;
+      toast.classList.add('undo-toast-show');
+      setTimeout(() => toast.classList.add('hidden'), 1700);
+    }
+
+    function loadCurrentCardToArena() {
+      const d = state.duel;
+      if (!d.cards.length) return;
+      const card = d.cards[d.currentCardIndex % d.cards.length];
+      markCardUsedInBoard(card);
+
+      const act = d.activePlayer, inact = act === 1 ? 2 : 1;
+
+      el.p[1].peekBtn.classList.remove('answer-revealed');
+      el.p[2].peekBtn.classList.remove('answer-revealed');
+      el.arenaCardProgress.textContent = `${(d.currentCardIndex % d.cards.length) + 1}/${d.cards.length}`;
+      el.p[inact].peekText.textContent = card.answer;
+
+      const img = el.p[act].img, fb = el.p[act].fallbackCard, fbEm = el.p[act].fallbackEmoji;
+      if (card.imageUrl) {
+        fb.classList.add('hidden');
+        img.classList.remove('hidden');
+        img.onerror = () => {
+          img.classList.add('hidden');
+          fbEm.textContent = card.emoji || '❓';
+          fb.classList.remove('hidden');
+        };
+        img.src = card.imageUrl;
+      } else {
+        img.classList.add('hidden');
+        fbEm.textContent = card.emoji || '❓';
+        fb.classList.remove('hidden');
+      }
+
+      // Preload kolejnych 4 zdjęć w pamięci
+      for (let offset = 0; offset < 4; offset++) {
+        const next = d.cards[(d.nextFreshIndex + offset) % d.cards.length];
+        if (next && next.imageUrl) {
+          const pre = new Image();
+          pre.src = next.imageUrl;
+        }
+      }
+    }
+
+    function formatTime(ms) { return (Math.max(0, ms) / 1000).toFixed(1); }
+
+    function updateArenaUI() {
+      const d = state.duel;
+      const run = d.status === 'running';
+      const hasHistory = d.history.length > 0 && d.status !== 'finished';
+      const lastSnap = hasHistory ? d.history[d.history.length - 1] : null;
+
+      el.btnMiddleUndo.disabled = !hasHistory;
+
+      [1, 2].forEach(n => {
+        const ui = el.p[n], pd = d.players[n], isAct = n === d.activePlayer;
+        ui.score.textContent = pd.score;
+        ui.timer.textContent = formatTime(pd.timeMs);
+        ui.timer.classList.toggle('timer-danger', isAct && run && pd.timeMs <= 10000 && pd.timeMs > 0);
+
+        ui.panel.classList.remove('panel-p1-active', 'panel-p2-active', 'panel-inactive');
+        if (isAct) {
+          ui.panel.classList.add(n === 1 ? 'panel-p1-active' : 'panel-p2-active');
+          ui.activeStage.classList.remove('hidden');
+          ui.inactiveStage.classList.add('hidden');
+        } else {
+          ui.panel.classList.add('panel-inactive');
+          ui.activeStage.classList.add('hidden');
+          ui.inactiveStage.classList.remove('hidden');
+          const canSelfUndo = Boolean(lastSnap && lastSnap.actor === n);
+          ui.btnUndoSelf.classList.toggle('hidden', !canSelfUndo);
+        }
+
+        const can = isAct && run && !d.penalty.active;
+        ui.btnCorrect.disabled = !can;
+        ui.btnPass.disabled = !can;
+      });
+      el.btnPauseResume.textContent = run ? '⏸' : '▶';
+    }
+
+    function arenaTick(now) {
+      const d = state.duel;
+      if (d.status !== 'running') return;
+      const dt = Math.min(100, now - d.lastFrameTime);
+      d.lastFrameTime = now;
+
+      const act = d.activePlayer, pd = d.players[act];
+      pd.timeMs = Math.max(0, pd.timeMs - dt);
+
+      if (pd.timeMs <= 10000 && pd.timeMs > 0) {
+        const s = Math.ceil(pd.timeMs / 1000);
+        if (s !== d.lastTickSecond) { d.lastTickSecond = s; sfx.dangerTick(); }
+      }
+
+      if (d.penalty.active) {
+        d.penalty.remainingMs = Math.max(0, d.penalty.remainingMs - dt);
+        const ui = el.p[act];
+        ui.penaltyCount.textContent = (d.penalty.remainingMs / 1000).toFixed(1);
+        ui.penaltyBar.style.width = `${(d.penalty.remainingMs / 3000) * 100}%`;
+        const ps = Math.ceil(d.penalty.remainingMs / 1000);
+        if (ps < d.penalty.lastBeepSec && ps > 0) { d.penalty.lastBeepSec = ps; sfx.penaltyTick(); }
+        if (d.penalty.remainingMs <= 0) {
+          d.penalty.active = false;
+          ui.penaltyOverlay.classList.add('hidden');
+          sfx.penaltyDone();
+          advanceToNextFreshCard();
+          loadCurrentCardToArena();
+        }
+      }
+
+      updateArenaUI();
+      if (pd.timeMs <= 0) { finishArenaDuel(act === 1 ? 2 : 1); return; }
+      requestAnimationFrame(arenaTick);
+    }
+
+    function toggleArenaPause() {
+      const d = state.duel;
+      if (d.status === 'finished') return;
+      if (d.status === 'running') {
+        d.status = 'paused';
+        el.pauseModalTitle.textContent = 'Pauza';
+        el.pauseModalSub.innerHTML = `Tura: <strong class="text-amber-300">${d.players[d.activePlayer].name}</strong>`;
+        el.btnModalStart.textContent = '▶ WZNÓW';
+        el.pauseModal.classList.remove('hidden');
+        updateArenaUI();
+      } else {
+        el.pauseModal.classList.add('hidden');
+        d.status = 'running';
+        d.lastFrameTime = performance.now();
+        updateArenaUI();
+        requestAnimationFrame(arenaTick);
+      }
+    }
+
+    function handleArenaCorrect(pNum = state.duel.activePlayer) {
+      const d = state.duel;
+      if (d.status !== 'running' || d.penalty.active || pNum !== d.activePlayer) return;
+
+      pushUndoSnapshot('correct', pNum);
+
+      const card = d.cards[d.currentCardIndex % d.cards.length];
+      if (card) d.playedLog.push({ card, result: 'correct', player: pNum });
+      d.players[pNum].score++;
+      sfx.correct();
+
+      if (card) {
+        const ui = el.p[pNum];
+        ui.correctWord.textContent = card.answer;
+        ui.correctFlash.classList.remove('hidden', 'flash-success');
+        void ui.correctFlash.offsetWidth;
+        ui.correctFlash.classList.add('flash-success');
+        setTimeout(() => ui.correctFlash.classList.add('hidden'), 420);
+      }
+
+      d.activePlayer = pNum === 1 ? 2 : 1;
+      d.lastTickSecond = null;
+      advanceToNextFreshCard();
+      loadCurrentCardToArena();
+      updateArenaUI();
+    }
+
+    function handleArenaPass(pNum = state.duel.activePlayer) {
+      const d = state.duel;
+      if (d.status !== 'running' || d.penalty.active || pNum !== d.activePlayer) return;
+
+      pushUndoSnapshot('pass', pNum);
+
+      const card = d.cards[d.currentCardIndex % d.cards.length], ui = el.p[pNum];
+      if (card) {
+        d.playedLog.push({ card, result: 'pass', player: pNum });
+        ui.penaltyWord.textContent = card.answer;
+      }
+      d.players[pNum].passes++;
+      d.penalty = { active: true, remainingMs: 3000, lastBeepSec: 3 };
+      sfx.pass();
+      ui.penaltyCount.textContent = '3.0';
+      ui.penaltyBar.style.width = '100%';
+      ui.penaltyOverlay.classList.remove('hidden');
+      updateArenaUI();
+    }
+
+    function finishArenaDuel(winSide) {
+      const d = state.duel;
+      d.status = 'finished';
+      d.penalty.active = false;
+      el.p[1].penaltyOverlay.classList.add('hidden');
+      el.p[2].penaltyOverlay.classList.add('hidden');
+      sfx.fanfare();
+      updateArenaUI();
+
+      if (d.fromBoard) applyBoardConquest(winSide);
+
+      el.winnerTitle.textContent = `🏆 Wygrywa ${d.players[winSide].name}!`;
+      el.winnerSub.textContent = d.categoryName;
+      el.sumName1.textContent = d.players[1].name;
+      el.sumName2.textContent = d.players[2].name;
+      el.sumScore1.textContent = d.players[1].score;
+      el.sumScore2.textContent = d.players[2].score;
+      el.sumPass1.textContent = d.players[1].passes;
+      el.sumPass2.textContent = d.players[2].passes;
+      el.sumTime1.textContent = `${formatTime(d.players[1].timeMs)}s`;
+      el.sumTime2.textContent = `${formatTime(d.players[2].timeMs)}s`;
+
+      const showList = d.playedLog.length
+        ? d.playedLog
+        : d.cards.slice(0, 8).map(c => ({ card: c, result: 'seen' }));
+
+      el.sumGallery.innerHTML = showList.map(entry => {
+        const c = entry.card;
+        const badge = entry.result === 'correct'
+          ? '<span class="text-[10px] font-black text-emerald-400">✓</span>'
+          : (entry.result === 'pass' ? '<span class="text-[10px] font-black text-rose-400">⏭</span>' : '');
+        return `
+          <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col">
+            <div class="aspect-square bg-slate-900 flex items-center justify-center overflow-hidden">
+              ${c.imageUrl ? `<img src="${c.imageUrl}" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=text-3xl>${c.emoji}</span>'"/>` : `<span class="text-3xl">${c.emoji}</span>`}
+            </div>
+            <div class="px-1.5 py-1 flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold text-white truncate">${c.answer}</span>
+              ${badge}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.sumQuickActions.classList.toggle('hidden', d.fromBoard);
+      el.sumBoardActions.classList.toggle('hidden', !d.fromBoard);
+      el.summaryModal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 9. ORIENTACJA 180° / 0° ORAZ ZDARZENIA
+    // =========================================================================
+    function updateOrientationUI() {
+      const on = state.faceToFace;
+      el.arenaScreen.classList.toggle('face-to-face-mode', on);
+      el.btnStartOrientation.textContent = on ? '🔄 Góra 180° (Naprzeciwko)' : '📱 Prosto 0° (Obok siebie)';
+      el.btnStartOrientation.className = on
+        ? 'btn-press px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400/20 border border-amber-400 text-amber-200 shrink-0'
+        : 'btn-press px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-cyan-400 shrink-0';
+      el.btnToggleOrientation.textContent = on ? '🔄 180°' : '📱 0°';
+      el.btnToggleOrientation.className = on
+        ? 'btn-press px-2 py-1 rounded-lg bg-amber-400/20 border border-amber-400 text-[11px] font-extrabold text-amber-200'
+        : 'btn-press px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200';
+    }
+
+    function toggleOrientationMode() {
+      state.faceToFace = !state.faceToFace;
+      updateOrientationUI();
+    }
+
+    function switchScreen(target) {
+      state.screen = target;
+      el.menuScreen.classList.toggle('hidden', target !== 'menu');
+      el.boardScreen.classList.toggle('hidden', target !== 'board');
+      el.arenaScreen.classList.toggle('hidden', target !== 'arena');
+    }
+
+    el.tabQuickDuel.addEventListener('click', () => {
+      el.quickDuelPanel.classList.remove('hidden');
+      el.boardSetupPanel.classList.add('hidden');
+      el.tabQuickDuel.className = 'btn-press py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-cyan-500/25 to-amber-400/20 border border-cyan-400/60 text-white shadow';
+      el.tabBoardMode.className = 'btn-press py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white border border-transparent';
+    });
+
+    el.tabBoardMode.addEventListener('click', () => {
+      el.quickDuelPanel.classList.add('hidden');
+      el.boardSetupPanel.classList.remove('hidden');
+      el.tabBoardMode.className = 'btn-press py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-cyan-500/25 to-amber-400/20 border border-cyan-400/60 text-white shadow';
+      el.tabQuickDuel.className = 'btn-press py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white border border-transparent';
+      renderBoardThemeToggles();
+    });
+
+    el.quickTimeBtns.forEach(btn => btn.addEventListener('click', () => {
+      state.quickTimeMs = Number(btn.dataset.time) * 1000;
+      el.quickCustomTime.value = '';
+      el.quickTimeBtns.forEach(b => b.className = b === btn
+        ? 'quick-time-btn btn-press flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400/20 border border-amber-400 text-amber-300'
+        : 'quick-time-btn btn-press flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-950 border border-slate-700 text-slate-300');
+    }));
+
+    el.quickCustomTime.addEventListener('input', () => {
+      const v = parseInt(el.quickCustomTime.value, 10);
+      if (v >= 10 && v <= 300) {
+        state.quickTimeMs = v * 1000;
+        el.quickTimeBtns.forEach(b => b.className = 'quick-time-btn btn-press flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-950 border border-slate-700 text-slate-300');
+      }
+    });
+
+    function setQuickSourceTab(tab) {
+      state.quickSourceTab = tab;
+      el.quickErrorBox.classList.add('hidden');
+      [['builtin', el.srcTabBuiltin, el.srcPanelBuiltin], ['customCat', el.srcTabCustomCat, el.srcPanelCustomCat], ['customList', el.srcTabCustomList, el.srcPanelCustomList]].forEach(([k, b, p]) => {
+        const act = k === tab;
+        p.classList.toggle('hidden', !act);
+        b.className = act
+          ? 'btn-press px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-500/20 border border-cyan-400/70 text-cyan-200'
+          : 'btn-press px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950 border border-slate-700 text-slate-400 hover:text-white';
+      });
+      updateActiveSelectionPill();
+    }
+
+    el.srcTabBuiltin.addEventListener('click', () => setQuickSourceTab('builtin'));
+    el.srcTabCustomCat.addEventListener('click', () => setQuickSourceTab('customCat'));
+    el.srcTabCustomList.addEventListener('click', () => setQuickSourceTab('customList'));
+    el.catSearchInput.addEventListener('input', e => renderCategoryGrid(e.target.value));
+
+    el.btnPlayWholeTheme.addEventListener('click', () => {
+      if (state.selectedThemeFilter === 'all') return;
+      state.playWholeTheme = true;
+      renderThemeTiles();
+      renderCategoryGrid(el.catSearchInput.value);
+      updateActiveSelectionPill();
+    });
+
+    el.btnRandomCat.addEventListener('click', () => {
+      setQuickSourceTab('builtin');
+      const visible = getVisibleCategories(el.catSearchInput.value);
+      const pool = visible.length ? visible : CATEGORIES;
+      const rnd = pool[Math.floor(Math.random() * pool.length)];
+      state.playWholeTheme = false;
+      state.selectedCategoryId = rnd.id;
+      renderThemeTiles();
+      renderCategoryGrid(el.catSearchInput.value);
+      updateActiveSelectionPill();
+    });
+
+    el.btnStartQuickDuel.addEventListener('click', launchQuickDuel);
+
+    el.boardGridBtns.forEach(btn => btn.addEventListener('click', () => {
+      state.boardConfig.gridSize = Number(btn.dataset.grid);
+      el.boardGridBtns.forEach(b => b.className = b === btn
+        ? 'board-grid-btn btn-press py-2 rounded-xl text-xs font-extrabold bg-cyan-500/20 border border-cyan-400 text-cyan-200'
+        : 'board-grid-btn btn-press py-2 rounded-xl text-xs font-extrabold bg-slate-950 border border-slate-700 text-slate-300');
+      renderBoardThemeToggles();
+    }));
+
+    el.boardPcountBtns.forEach(btn => btn.addEventListener('click', () => {
+      state.boardConfig.playerCount = Number(btn.dataset.pcount);
+      el.boardPcountBtns.forEach(b => b.className = b === btn
+        ? 'board-pcount-btn btn-press py-2 rounded-xl text-sm font-black bg-cyan-500/20 border border-cyan-400 text-cyan-200'
+        : 'board-pcount-btn btn-press py-2 rounded-xl text-sm font-black bg-slate-950 border border-slate-700 text-slate-300');
+      renderBoardPlayerInputs();
+    }));
+
+    el.boardTimeBtns.forEach(btn => btn.addEventListener('click', () => {
+      state.boardConfig.timeMs = Number(btn.dataset.btime) * 1000;
+      el.boardTimeBtns.forEach(b => b.className = b === btn
+        ? 'board-time-btn btn-press py-2 rounded-xl text-sm font-bold bg-amber-400/20 border border-amber-400 text-amber-300'
+        : 'board-time-btn btn-press py-2 rounded-xl text-sm font-bold bg-slate-950 border border-slate-700 text-slate-300');
+    }));
+
+    el.distEvenBtn.addEventListener('click', () => {
+      state.boardConfig.distribution = 'even';
+      el.distEvenBtn.className = 'btn-press p-3 rounded-2xl text-left bg-cyan-500/15 border border-cyan-400/70';
+      el.distSingleBtn.className = 'btn-press p-3 rounded-2xl text-left bg-slate-950 border border-slate-700';
+    });
+    el.distSingleBtn.addEventListener('click', () => {
+      state.boardConfig.distribution = 'single';
+      el.distSingleBtn.className = 'btn-press p-3 rounded-2xl text-left bg-cyan-500/15 border border-cyan-400/70';
+      el.distEvenBtn.className = 'btn-press p-3 rounded-2xl text-left bg-slate-950 border border-slate-700';
+    });
+
+    el.btnStartBoardGame.addEventListener('click', createBoardGame);
+    el.btnBoardToMenu.addEventListener('click', () => switchScreen('menu'));
+    el.btnEndBoardEarly.addEventListener('click', () => checkBoardChampion(true));
+    el.btnCancelChallenge.addEventListener('click', () => { state.board.pendingChallenge = null; el.challengeModal.classList.add('hidden'); });
+    el.btnLaunchChallenge.addEventListener('click', launchBoardChallengeDuel);
+
+    el.btnStartOrientation.addEventListener('click', toggleOrientationMode);
+    el.btnToggleOrientation.addEventListener('click', toggleOrientationMode);
+    el.btnMiddleUndo.addEventListener('click', undoLastMove);
+    el.btnModalStart.addEventListener('click', toggleArenaPause);
+    el.btnPauseResume.addEventListener('click', toggleArenaPause);
+    el.btnToggleSound.addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; el.btnToggleSound.textContent = state.soundEnabled ? '🔊' : '🔇'; });
+
+    el.btnBackFromArena.addEventListener('click', () => {
+      state.duel.status = 'idle';
+      el.pauseModal.classList.add('hidden');
+      if (state.duel.fromBoard) { switchScreen('board'); renderBoardScreen(); } else switchScreen('menu');
+    });
+
+    el.p[1].btnCorrect.addEventListener('click', () => handleArenaCorrect(1));
+    el.p[1].btnPass.addEventListener('click', () => handleArenaPass(1));
+    el.p[2].btnCorrect.addEventListener('click', () => handleArenaCorrect(2));
+    el.p[2].btnPass.addEventListener('click', () => handleArenaPass(2));
+
+    el.p[1].btnUndoSelf.addEventListener('click', undoLastMove);
+    el.p[2].btnUndoSelf.addEventListener('click', undoLastMove);
+    el.p[1].btnUndoPass.addEventListener('click', undoLastMove);
+    el.p[2].btnUndoPass.addEventListener('click', undoLastMove);
+
+    [1, 2].forEach(n => {
+      const btn = el.p[n].peekBtn;
+      btn.addEventListener('click', () => btn.classList.toggle('answer-revealed'));
+    });
+
+    el.btnPlayAgainQuick.addEventListener('click', () => { el.summaryModal.classList.add('hidden'); launchQuickDuel(); });
+    el.btnSummaryToMenu.addEventListener('click', () => { el.summaryModal.classList.add('hidden'); switchScreen('menu'); });
+    el.btnBoardAttackAgain.addEventListener('click', () => { el.summaryModal.classList.add('hidden'); switchScreen('board'); renderBoardScreen(); checkBoardChampion(false); });
+    el.btnBoardReturnFloor.addEventListener('click', () => {
+      el.summaryModal.classList.add('hidden');
+      const b = state.board;
+      for (let s = 1; s <= b.players.length; s++) {
+        const next = (b.currentPlayerId + s) % b.players.length;
+        if (countTiles(next) > 0) { b.currentPlayerId = next; break; }
+      }
+      switchScreen('board'); renderBoardScreen(); checkBoardChampion(false);
+    });
+    el.btnChampionMenu.addEventListener('click', () => { el.championModal.classList.add('hidden'); switchScreen('menu'); });
+
+    document.addEventListener('keydown', (e) => {
+      if (state.screen !== 'arena') return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const k = e.key.toLowerCase();
+      if (e.code === 'Space') { e.preventDefault(); if (state.duel.status !== 'running') toggleArenaPause(); else handleArenaCorrect(state.duel.activePlayer); }
+      else if (k === 'p') { e.preventDefault(); handleArenaPass(state.duel.activePlayer); }
+      else if (k === 'z' || e.key === 'Backspace') { e.preventDefault(); undoLastMove(); }
+      else if (k === 's' || e.key === 'Escape') { e.preventDefault(); toggleArenaPause(); }
+      else if (k === 'h') { e.preventDefault(); el.p[state.duel.activePlayer === 1 ? 2 : 1].peekBtn.classList.toggle('answer-revealed'); }
+      else if (k === 'r') { e.preventDefault(); toggleOrientationMode(); }
+    });
+
+    // Inicjalizacja
+    renderThemeTiles();
+    renderCategoryGrid('');
+    updateActiveSelectionPill();
+    renderBoardThemeToggles();
+    renderBoardPlayerInputs();
+    updateOrientationUI();
+  </script>
+</body>
+</html>
